@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuraSense — AI Migraine Wellness</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{
+  --bg:#0d0d14;--bg2:#13131e;--bg3:#1a1a2a;
+  --border:#2e2e4a;--border2:#3d3d60;
+  --lavender:#9b8ec4;--lavender2:#b8aee0;
+  --accent:#7c6fcd;--accent2:#6557b8;
+  --teal:#5bbfb0;--teal2:#3da898;
+  --muted:#6b6890;--text:#e8e4f4;--text2:#b4afd4;
+  --danger:#e05555;--danger-bg:#2d1515;
+  --green:#5bc4a0;--amber:#e0b050;
+  --r:14px;--r2:10px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;font-size:15px;line-height:1.7;overflow-x:hidden;}
+body::before{content:'';position:fixed;top:-200px;left:-200px;width:700px;height:700px;background:radial-gradient(circle,#3d2d8015,transparent 70%);pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;bottom:-200px;right:-100px;width:600px;height:600px;background:radial-gradient(circle,#1a4a5015,transparent 70%);pointer-events:none;z-index:0;}
+
+/* AUTH */
+.auth-screen{position:fixed;inset:0;background:var(--bg);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;}
+.auth-box{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:40px;max-width:440px;width:100%;}
+.auth-logo{font-family:'DM Serif Display',serif;font-size:28px;color:var(--lavender2);text-align:center;margin-bottom:4px;}
+.auth-logo span{color:var(--teal);}
+.auth-tagline{text-align:center;font-size:13px;color:var(--muted);margin-bottom:24px;}
+.auth-tabs{display:flex;background:var(--bg3);border-radius:var(--r2);padding:4px;margin-bottom:22px;}
+.auth-tab{flex:1;padding:9px;border-radius:8px;border:none;background:none;color:var(--muted);font-size:13px;cursor:pointer;font-family:'Sora',sans-serif;transition:all 0.2s;}
+.auth-tab.active{background:var(--bg2);color:var(--text);border:1px solid var(--border);}
+.form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+label{font-size:12px;color:var(--text2);font-weight:500;}
+input,select,textarea{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:10px 13px;border-radius:var(--r2);font-size:13px;font-family:'Sora',sans-serif;outline:none;transition:border-color 0.2s;width:100%;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);}
+select option{background:var(--bg3);}
+.auth-err{color:var(--danger);font-size:12px;margin-bottom:10px;padding:8px 12px;background:var(--danger-bg);border-radius:var(--r2);border:1px solid #6b2525;display:none;}
+.auth-ok{color:var(--green);font-size:12px;margin-bottom:10px;padding:8px 12px;background:#0f2a20;border-radius:var(--r2);border:1px solid #1a4a30;display:none;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:#0d0d14ee;z-index:400;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px);}
+.modal-overlay.show{display:flex;}
+.modal-box{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:36px;max-width:460px;width:100%;text-align:center;}
+
+/* APP SHELL */
+.app-shell{display:flex;min-height:100vh;position:relative;z-index:1;}
+.sidebar{width:240px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100;}
+.sidebar-logo{padding:22px 20px 16px;border-bottom:1px solid var(--border);}
+.logo{font-family:'DM Serif Display',serif;font-size:19px;color:var(--lavender2);}
+.logo span{color:var(--teal);}
+.logo-sub{font-size:10px;color:var(--muted);margin-top:2px;}
+.nav-section{padding:12px 10px 4px;}
+.nav-label{font-size:10px;font-weight:600;letter-spacing:2px;color:var(--muted);text-transform:uppercase;padding:0 10px;margin-bottom:4px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r2);cursor:pointer;color:var(--text2);font-size:13px;border:none;background:none;width:100%;text-align:left;font-family:'Sora',sans-serif;transition:all 0.15s;}
+.nav-item:hover{background:var(--bg3);color:var(--text);}
+.nav-item.active{background:#2a2040;color:var(--lavender2);}
+.nav-icon{font-size:15px;width:20px;text-align:center;}
+.sidebar-footer{margin-top:auto;border-top:1px solid var(--border);}
+.user-panel{padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.user-av{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--teal2));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0;color:#fff;}
+.user-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.user-email{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.icon-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:3px;border-radius:5px;transition:all 0.15s;}
+.icon-btn:hover{color:var(--text);}
+.wellness-mini{padding:10px 18px 4px;text-align:center;}
+.wellness-mini-score{font-family:'DM Serif Display',serif;font-size:26px;color:var(--teal);}
+.wellness-mini-label{font-size:10px;color:var(--muted);}
+.lang-switcher{padding:10px 16px 14px;}
+.lang-label{font-size:10px;font-weight:600;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;}
+.lang-btns{display:flex;flex-wrap:wrap;gap:4px;}
+.lang-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text2);padding:3px 9px;border-radius:50px;font-size:11px;cursor:pointer;font-family:'Sora',sans-serif;transition:all 0.15s;}
+.lang-btn:hover,.lang-btn.active{background:#2a2040;border-color:var(--border2);color:var(--lavender2);}
+
+/* MAIN */
+.main{margin-left:240px;flex:1;display:flex;flex-direction:column;}
+.topbar{padding:14px 30px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg2);position:sticky;top:0;z-index:50;}
+.topbar-left h1{font-family:'DM Serif Display',serif;font-size:20px;}
+.topbar-left p{font-size:12px;color:var(--muted);}
+.topbar-right{display:flex;gap:8px;}
+
+/* BUTTONS */
+.btn{padding:8px 18px;border-radius:50px;font-size:13px;font-weight:500;cursor:pointer;font-family:'Sora',sans-serif;transition:all 0.2s;border:none;display:inline-flex;align-items:center;gap:5px;}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 4px 14px #7c6fcd30;}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px);}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2);}
+.btn-ghost:hover{border-color:var(--lavender);color:var(--lavender2);}
+.btn-teal{background:var(--teal2);color:#fff;}
+.btn-teal:hover{background:#2d9488;}
+.btn-danger{background:var(--danger-bg);color:var(--danger);border:1px solid #6b2525;}
+.btn-full{width:100%;justify-content:center;padding:11px;}
+.btn:disabled{opacity:0.5;cursor:not-allowed;transform:none!important;}
+
+/* CONTENT */
+.content{padding:26px 30px;flex:1;}
+.view{display:none;}
+.view.active{display:block;}
+.section-label{font-size:10px;font-weight:600;letter-spacing:2px;color:var(--teal);text-transform:uppercase;margin-bottom:6px;}
+.section-title{font-family:'DM Serif Display',serif;font-size:clamp(22px,3vw,34px);margin-bottom:6px;}
+.section-sub{font-size:13px;color:var(--text2);font-weight:300;margin-bottom:22px;max-width:560px;}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:16px;}
+.card h3{font-size:15px;font-weight:600;margin-bottom:2px;}
+.card-sub{font-size:12px;color:var(--muted);margin-bottom:14px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:12px;}
+
+/* AI BOX */
+.ai-box{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:16px;font-size:13px;line-height:1.8;color:var(--text2);min-height:80px;}
+.ai-box.loading{display:flex;align-items:center;gap:10px;color:var(--muted);}
+.typing-dot{width:7px;height:7px;background:var(--muted);border-radius:50%;animation:tb 1.2s infinite;display:inline-block;}
+.typing-dot:nth-child(2){animation-delay:.2s;}.typing-dot:nth-child(3){animation-delay:.4s;}
+@keyframes tb{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* DASHBOARD */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;}
+.stat-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.stat-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.sbadge{font-size:10px;padding:2px 7px;border-radius:50px;}
+.sg{background:#0f2a20;color:var(--green);}
+.sn{background:#1a1a2a;color:var(--muted);}
+.stat-num{font-family:'DM Serif Display',serif;font-size:24px;}
+.stat-label{font-size:11px;color:var(--muted);margin-top:1px;}
+.chart-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px;}
+.chart-title{font-size:14px;font-weight:600;margin-bottom:2px;}
+.chart-sub{font-size:11px;color:var(--muted);margin-bottom:12px;}
+canvas{max-height:190px;}
+
+/* MEDICINE */
+.med-drop-zone{border:2px dashed var(--border2);border-radius:var(--r);padding:32px;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--bg3);}
+.med-drop-zone:hover{border-color:var(--accent);background:#1e1a30;}
+.med-drop-zone.drag{border-color:var(--teal);background:#1a2a28;}
+.med-sections{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+.med-sec{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:12px;}
+.med-sec-title{font-size:10px;font-weight:600;letter-spacing:1px;color:var(--lavender);text-transform:uppercase;margin-bottom:6px;}
+.med-sec-text{font-size:12px;color:var(--text2);line-height:1.7;}
+.med-warning-box{background:var(--danger-bg);border:1px solid #6b2525;border-radius:var(--r2);padding:12px;margin-top:10px;font-size:12px;color:#c08080;}
+.med-log-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);}
+.med-log-item:last-child{border-bottom:none;}
+
+/* HEALTH REPORT */
+.report-hero{background:linear-gradient(135deg,#1a1a2a,#1a2040);border:1px solid var(--border2);border-radius:var(--r);padding:22px;margin-bottom:16px;display:flex;align-items:center;gap:18px;}
+.report-avatar{width:56px;height:56px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--teal2));display:flex;align-items:center;justify-content:center;font-size:22px;}
+.score-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:7px;}
+.score-bar-label{font-size:12px;color:var(--text2);width:90px;flex-shrink:0;}
+.score-bar-track{flex:1;background:var(--bg3);border-radius:4px;height:5px;overflow:hidden;}
+.score-bar-fill{height:100%;border-radius:4px;transition:width 1.2s ease;}
+.score-bar-val{font-size:11px;color:var(--muted);width:28px;text-align:right;}
+.tip-row{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+.tip-row:last-child{border-bottom:none;}
+.tip-num{width:20px;height:20px;border-radius:50%;background:#2a2040;color:var(--lavender2);font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:3px;}
+
+/* CHAT */
+.chat-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.chat-hdr{background:var(--bg3);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:10px;}
+.chat-av{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--teal2));display:flex;align-items:center;justify-content:center;font-size:14px;}
+.chat-hdr-info h3{font-size:14px;font-weight:600;}
+.chat-hdr-info p{font-size:11px;color:var(--teal);}
+.online-dot{width:7px;height:7px;background:var(--teal);border-radius:50%;margin-left:auto;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.3)}}
+.chat-msgs{height:350px;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth;}
+.chat-msgs::-webkit-scrollbar{width:3px;}
+.chat-msgs::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+.msg{display:flex;gap:7px;animation:msgIn 0.3s ease;}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{flex-direction:row-reverse;}
+.msg-av{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;align-self:flex-end;}
+.msg.bot .msg-av{background:linear-gradient(135deg,var(--accent),var(--teal2));}
+.msg.user .msg-av{background:#2a2040;border:1px solid var(--border2);}
+.msg-bub{max-width:78%;padding:9px 13px;border-radius:12px;font-size:13px;line-height:1.7;}
+.msg.bot .msg-bub{background:var(--bg3);border:1px solid var(--border);border-bottom-left-radius:3px;}
+.msg.user .msg-bub{background:var(--accent);color:#fff;border-bottom-right-radius:3px;}
+.emg .msg-bub{background:var(--danger-bg)!important;border-color:var(--danger)!important;}
+.quick-sugg{padding:0 18px 12px;display:flex;flex-wrap:wrap;gap:5px;}
+.qbtn{background:transparent;border:1px solid var(--border2);color:var(--lavender2);padding:4px 11px;border-radius:50px;font-size:11px;cursor:pointer;font-family:'Sora',sans-serif;transition:all 0.2s;}
+.qbtn:hover{background:#2a2040;}
+.chat-input-row{border-top:1px solid var(--border);padding:12px 15px;display:flex;gap:7px;align-items:flex-end;}
+#chat-input{flex:1;background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:9px 13px;border-radius:9px;font-size:13px;font-family:'Sora',sans-serif;resize:none;min-height:40px;max-height:100px;outline:none;transition:border-color 0.2s;}
+#chat-input:focus{border-color:var(--border2);}
+#chat-input::placeholder{color:var(--muted);}
+#send-btn{width:40px;height:40px;border-radius:9px;background:var(--accent);border:none;color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0;}
+#send-btn:hover{background:var(--accent2);}
+#send-btn:disabled{opacity:0.5;cursor:not-allowed;}
+
+/* LOG */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fg.full{grid-column:1/-1;}
+.pain-slider input[type=range]{padding:0;height:4px;accent-color:var(--accent);width:100%;}
+.pain-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);}
+.cb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.cb-label{display:flex;align-items:center;gap:5px;cursor:pointer;}
+.cb-label input{width:auto;padding:0;}
+.cb-label span{font-size:12px;color:var(--text2);}
+
+/* HISTORY */
+.log-list{display:flex;flex-direction:column;gap:7px;}
+.log-item{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:11px 14px;display:flex;align-items:center;gap:11px;transition:border-color 0.2s;}
+.log-item:hover{border-color:var(--border2);}
+.log-sev{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.log-info{flex:1;}
+.log-date{font-size:13px;font-weight:500;}
+.log-meta{font-size:11px;color:var(--muted);}
+.log-pain{font-family:'DM Serif Display',serif;font-size:20px;}
+.empty-state{text-align:center;padding:32px;color:var(--muted);font-size:13px;}
+
+/* FOOD */
+.food-tabs{display:flex;gap:3px;margin-bottom:14px;background:var(--bg3);padding:3px;border-radius:var(--r2);width:fit-content;}
+.food-tab{padding:6px 15px;border-radius:7px;cursor:pointer;font-size:12px;color:var(--muted);border:none;background:none;font-family:'Sora',sans-serif;transition:all 0.2s;}
+.food-tab.active{background:var(--bg2);color:var(--text);border:1px solid var(--border);}
+.food-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:13px;transition:all 0.2s;}
+.food-card:hover{border-color:var(--border2);}
+.food-emoji{font-size:22px;margin-bottom:6px;display:block;}
+.food-name{font-size:13px;font-weight:600;margin-bottom:2px;}
+.food-reason{font-size:11px;color:var(--muted);line-height:1.6;}
+.food-badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:50px;margin-top:5px;}
+.fb-g{background:#0f2a20;color:var(--green);border:1px solid #1a4a30;}
+.fb-a{background:var(--danger-bg);color:var(--danger);border:1px solid #6b2525;}
+.fb-m{background:#2a2010;color:var(--amber);border:1px solid #4a3810;}
+
+/* LIFESTYLE */
+.routine-item{display:flex;gap:12px;padding:12px 0;position:relative;}
+.routine-item::before{content:'';position:absolute;left:15px;top:36px;bottom:-12px;width:1px;background:var(--border);}
+.routine-item:last-child::before{display:none;}
+.routine-time{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;border:1px solid var(--border2);}
+.routine-info h4{font-size:13px;font-weight:500;margin-bottom:1px;}
+.routine-info p{font-size:11px;color:var(--muted);line-height:1.6;}
+.rtag{display:inline-block;font-size:10px;padding:1px 7px;border-radius:50px;margin-top:3px;background:#2a2040;color:var(--lavender);border:1px solid #3d2d60;}
+
+/* HYDRATION */
+.h-glasses{display:flex;gap:5px;flex-wrap:wrap;}
+.glass{width:30px;height:36px;border:2px solid var(--border2);border-radius:4px 4px 6px 6px;cursor:pointer;position:relative;overflow:hidden;transition:border-color 0.2s;}
+.glass.filled::after{content:'';position:absolute;bottom:0;left:0;right:0;height:100%;background:linear-gradient(to top,var(--teal2),var(--teal));opacity:0.75;}
+.glass:hover{border-color:var(--teal);}
+
+/* BREATHING */
+.breath-circle{width:130px;height:130px;border-radius:50%;border:3px solid var(--accent);display:flex;align-items:center;justify-content:center;cursor:pointer;margin:0 auto 12px;background:radial-gradient(circle,#2a204030,transparent);}
+.breath-circle.inhale{animation:bIn 4s ease-in-out forwards;}
+.breath-circle.hold{animation:bHold 4s linear forwards;}
+.breath-circle.exhale{animation:bOut 6s ease-in-out forwards;}
+@keyframes bIn{0%{transform:scale(1);border-color:var(--accent)}100%{transform:scale(1.35);border-color:var(--teal)}}
+@keyframes bHold{0%,100%{transform:scale(1.35)}}
+@keyframes bOut{0%{transform:scale(1.35);border-color:var(--teal)}100%{transform:scale(1);border-color:var(--accent)}}
+
+/* STAGES / TYPES */
+.stages-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;}
+.stage-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px;transition:all 0.2s;}
+.stage-card:hover{transform:translateY(-2px);border-color:var(--border2);}
+.stage-num{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:7px;}
+.stage-card h3{font-size:14px;font-weight:600;margin-bottom:7px;}
+.stage-card p{font-size:12px;color:var(--text2);line-height:1.7;}
+.s1{border-top:2px solid #3d6090;}.s1 .stage-num{color:#9bb8e0;}
+.s2{border-top:2px solid var(--accent);}.s2 .stage-num{color:var(--lavender2);}
+.s3{border-top:2px solid #9b4040;}.s3 .stage-num{color:#e08888;}
+.s4{border-top:2px solid var(--teal2);}.s4 .stage-num{color:var(--teal);}
+.type-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px;transition:all 0.2s;}
+.type-card:hover{border-color:var(--border2);}
+.type-card h3{font-size:14px;font-weight:600;margin-bottom:5px;}
+.type-card p{font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:8px;}
+.tags{display:flex;flex-wrap:wrap;gap:4px;}
+.tag{font-size:10px;padding:2px 8px;border-radius:50px;background:#2a2040;color:var(--lavender);border:1px solid #3d2d60;}
+.trigger-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;}
+.trigger-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:13px;text-align:center;transition:all 0.2s;}
+.trigger-item:hover{border-color:var(--border2);transform:translateY(-2px);}
+
+/* SCORE */
+.score-breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px;}
+.score-item{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:11px;text-align:center;}
+.score-item-num{font-family:'DM Serif Display',serif;font-size:22px;}
+.score-item-label{font-size:10px;color:var(--muted);}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:11px 16px;font-size:13px;z-index:999;transform:translateY(80px);opacity:0;transition:all 0.3s;pointer-events:none;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.ok{border-color:var(--teal);color:var(--teal);}
+.toast.err{border-color:var(--danger);color:var(--danger);}
+
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- ════ AUTH SCREEN ════ -->
+<div class="auth-screen" id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">Aura<span>Sense</span></div>
+    <div class="auth-tagline">AI-powered neurological wellness platform</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="authTab('login',this)">Sign In</button>
+      <button class="auth-tab" onclick="authTab('signup',this)">Create Account</button>
+    </div>
+    <div id="login-form">
+      <div class="form-group"><label>Email Address</label><input type="email" id="li-email" placeholder="you@example.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="li-pass" placeholder="Your password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div class="auth-err" id="li-err"></div>
+      <button class="btn btn-primary btn-full" onclick="doLogin()">Sign In to AuraSense</button>
+      <p style="text-align:center;margin-top:12px;font-size:11px;color:var(--muted)">New here? Switch to Create Account above.</p>
+    </div>
+    <div id="signup-form" style="display:none">
+      <div class="form-grid" style="margin-bottom:12px">
+        <div class="form-group" style="margin-bottom:0"><label>Full Name *</label><input type="text" id="su-name" placeholder="Your name"></div>
+        <div class="form-group" style="margin-bottom:0"><label>Age</label><input type="number" id="su-age" min="10" max="100" placeholder="e.g. 22"></div>
+      </div>
+      <div class="form-group"><label>Email Address *</label><input type="email" id="su-email" placeholder="you@example.com"></div>
+      <div class="form-group"><label>Password * (min 6 chars)</label><input type="password" id="su-pass" placeholder="Create a password"></div>
+      <div class="form-grid" style="margin-bottom:12px">
+        <div class="form-group" style="margin-bottom:0"><label>Gender</label><select id="su-gender"><option value="">Select...</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select></div>
+        <div class="form-group" style="margin-bottom:0"><label>Work / Study</label><select id="su-work"><option value="">Select...</option><option>Student</option><option>Office/desk work</option><option>Work from home</option><option>Physical work</option><option>Other</option></select></div>
+      </div>
+      <div class="auth-err" id="su-err"></div>
+      <div class="auth-ok" id="su-ok"></div>
+      <button class="btn btn-primary btn-full" onclick="doSignup()">Create My Account</button>
+    </div>
+    <div style="margin-top:14px;padding:11px 14px;background:var(--bg3);border-radius:var(--r2);font-size:11px;color:var(--muted);text-align:center;line-height:1.7">🔒 Your data is stored securely in your browser. Each account has its own private data — logs, profile, medicines.</div>
+  </div>
+</div>
+
+<!-- ════ APP ════ -->
+<div class="app-shell" id="app" style="display:none">
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo"><div class="logo">Aura<span>Sense</span></div><div class="logo-sub">Neurological Wellness</div></div>
+  <div class="nav-section">
+    <div class="nav-label">Discover</div>
+    <button class="nav-item active" onclick="nav('home')"><span class="nav-icon">🏠</span>Home</button>
+    <button class="nav-item" onclick="nav('learn')"><span class="nav-icon">📖</span>Learn</button>
+    <button class="nav-item" onclick="nav('chat')"><span class="nav-icon">🧠</span>AI Chat</button>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Track</div>
+    <button class="nav-item" onclick="nav('dashboard')"><span class="nav-icon">📊</span>Dashboard</button>
+    <button class="nav-item" onclick="nav('log')"><span class="nav-icon">📝</span>Log Attack</button>
+    <button class="nav-item" onclick="nav('history')"><span class="nav-icon">📅</span>History</button>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">AI Wellness</div>
+    <button class="nav-item" onclick="nav('medicine')"><span class="nav-icon">💊</span>Medicine Analyzer</button>
+    <button class="nav-item" onclick="nav('report')"><span class="nav-icon">🩺</span>Health Report</button>
+    <button class="nav-item" onclick="nav('food')"><span class="nav-icon">🥗</span>Food Engine</button>
+    <button class="nav-item" onclick="nav('lifestyle')"><span class="nav-icon">🌿</span>Lifestyle</button>
+    <button class="nav-item" onclick="nav('hydration')"><span class="nav-icon">💧</span>Hydration</button>
+    <button class="nav-item" onclick="nav('breathing')"><span class="nav-icon">🧘</span>Breathing</button>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Account</div>
+    <button class="nav-item" onclick="nav('profile')"><span class="nav-icon">👤</span>My Profile</button>
+    <button class="nav-item" onclick="nav('score')"><span class="nav-icon">⭐</span>Wellness Score</button>
+  </div>
+  <div class="sidebar-footer">
+    <div class="wellness-mini"><div class="wellness-mini-score" id="mini-score">—</div><div class="wellness-mini-label">Wellness Score</div></div>
+    <div class="user-panel">
+      <div class="user-av" id="user-av">?</div>
+      <div style="flex:1;min-width:0"><div class="user-name" id="user-name-sb">User</div><div class="user-email" id="user-email-sb">—</div></div>
+      <div style="display:flex;gap:2px">
+        <button class="icon-btn" onclick="doLogout()" title="Sign Out">↩️</button>
+      </div>
+    </div>
+    <div class="lang-switcher">
+      <div class="lang-label">Language</div>
+      <div class="lang-btns">
+        <button class="lang-btn active" onclick="setLang('en',this)">EN</button>
+        <button class="lang-btn" onclick="setLang('hi',this)">हिं</button>
+        <button class="lang-btn" onclick="setLang('te',this)">తె</button>
+        <button class="lang-btn" onclick="setLang('ta',this)">த</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+<div class="topbar">
+  <div class="topbar-left"><h1 id="topbar-title">Welcome to AuraSense</h1><p id="topbar-sub">AI-powered neurological wellness</p></div>
+  <div class="topbar-right">
+    <button class="btn btn-ghost" onclick="nav('log')">+ Log Attack</button>
+    <button class="btn btn-primary" onclick="nav('medicine')">💊 Medicine Analyzer</button>
+  </div>
+</div>
+<div class="content">
+
+<!-- HOME -->
+<div class="view active" id="view-home">
+  <div style="text-align:center;padding:36px 0 24px">
+    <div style="display:inline-flex;align-items:center;gap:8px;background:#2a2040;border:1px solid var(--border2);color:var(--lavender2);font-size:11px;font-weight:500;padding:5px 14px;border-radius:50px;margin-bottom:20px"><span style="width:6px;height:6px;background:var(--teal);border-radius:50%;display:inline-block;animation:pulse 2s infinite"></span>AI-Powered Neurological Wellness</div>
+    <h1 style="font-family:'DM Serif Display',serif;font-size:clamp(28px,5vw,52px);line-height:1.15;margin-bottom:12px;max-width:660px;margin-left:auto;margin-right:auto">Understand your <em style="font-style:italic;color:var(--lavender2)">migraines</em>,<br>take back your life</h1>
+    <p style="font-size:14px;color:var(--text2);max-width:480px;font-weight:300;line-height:1.8;margin:0 auto 24px">AuraSense uses AI to identify triggers, analyse your medicines, and generate personalised health reports.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <button class="btn btn-primary" style="padding:11px 24px" onclick="nav('chat')">Chat with AI</button>
+      <button class="btn btn-ghost" style="padding:11px 24px" onclick="nav('medicine')">💊 Medicine Analyzer</button>
+      <button class="btn btn-ghost" style="padding:11px 24px" onclick="nav('report')">🩺 Health Report</button>
+    </div>
+  </div>
+  <div class="grid-4" style="margin-bottom:14px">
+    <div class="card" style="text-align:center;cursor:pointer;margin-bottom:0" onclick="nav('chat')"><div style="font-size:26px;margin-bottom:6px">🧠</div><div style="font-weight:600;font-size:13px;margin-bottom:2px">AI Chat</div><div style="font-size:11px;color:var(--muted)">Symptom guidance</div></div>
+    <div class="card" style="text-align:center;cursor:pointer;margin-bottom:0" onclick="nav('medicine')"><div style="font-size:26px;margin-bottom:6px">💊</div><div style="font-weight:600;font-size:13px;margin-bottom:2px">Medicine Analyzer</div><div style="font-size:11px;color:var(--muted)">Upload name or image</div></div>
+    <div class="card" style="text-align:center;cursor:pointer;margin-bottom:0" onclick="nav('report')"><div style="font-size:26px;margin-bottom:6px">🩺</div><div style="font-weight:600;font-size:13px;margin-bottom:2px">Health Report</div><div style="font-size:11px;color:var(--muted)">Full AI analysis</div></div>
+    <div class="card" style="text-align:center;cursor:pointer;margin-bottom:0" onclick="nav('log')"><div style="font-size:26px;margin-bottom:6px">📝</div><div style="font-weight:600;font-size:13px;margin-bottom:2px">Log Attack</div><div style="font-size:11px;color:var(--muted)">Track every episode</div></div>
+  </div>
+  <div style="padding:12px 16px;background:var(--danger-bg);border:1px solid #6b2525;border-left:4px solid var(--danger);border-radius:var(--r2);display:flex;gap:10px">
+    <span style="font-size:16px;flex-shrink:0">🚨</span>
+    <div><div style="font-weight:600;color:#f08080;font-size:12px">Emergency Warning</div><div style="font-size:11px;color:#c08080">Thunderclap headache, paralysis, speech difficulty, seizures or fainting? <strong>Seek emergency medical care immediately.</strong></div></div>
+  </div>
+  <div style="margin-top:10px;padding:10px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);font-size:11px;color:var(--muted);text-align:center">⚕️ AuraSense is for wellness education only — not a substitute for professional medical diagnosis or treatment.</div>
+</div>
+
+<!-- LEARN -->
+<div class="view" id="view-learn">
+  <div class="section-label">Understanding Migraines</div><div class="section-title">The 4 stages</div>
+  <div class="stages-grid" style="margin-bottom:28px">
+    <div class="stage-card s1"><div class="stage-num">Stage 01</div><h3>Prodrome</h3><p>Fatigue, cravings, mood changes, neck stiffness. Hours to days before. Act early.</p></div>
+    <div class="stage-card s2"><div class="stage-num">Stage 02</div><h3>Aura</h3><p>Flashing lights, blurred vision, tingling. ~25% of sufferers experience this.</p></div>
+    <div class="stage-card s3"><div class="stage-num">Stage 03</div><h3>Attack</h3><p>Severe throbbing pain, nausea, light/sound sensitivity. Can last 4–72 hours.</p></div>
+    <div class="stage-card s4"><div class="stage-num">Stage 04</div><h3>Postdrome</h3><p>"Migraine hangover" — exhaustion, confusion. Rest and hydration aid recovery.</p></div>
+  </div>
+  <div class="section-label">Types</div><div class="section-title" style="margin-bottom:16px">Headache types</div>
+  <div class="grid-3" style="margin-bottom:28px">
+    <div class="type-card"><h3>✨ Migraine with Aura</h3><p>Visual/sensory warnings 20–60 min before. More predictable, easier to treat early.</p><div class="tags"><span class="tag">Visual aura</span><span class="tag">Throbbing</span></div></div>
+    <div class="type-card"><h3>🧠 Migraine without Aura</h3><p>Most common. Moderate-severe pain, no warnings. Up to 72 hours.</p><div class="tags"><span class="tag">No warning</span><span class="tag">Pulsating</span></div></div>
+    <div class="type-card"><h3>⚡ Chronic Migraine</h3><p>15+ headache days/month for 3+ months. Needs medical management.</p><div class="tags"><span class="tag">Frequent</span><span class="tag">See doctor</span></div></div>
+    <div class="type-card"><h3>💆 Tension Headache</h3><p>Dull pressure from stress, posture, or eye strain.</p><div class="tags"><span class="tag">Bilateral</span><span class="tag">Pressure</span></div></div>
+    <div class="type-card"><h3>🔥 Cluster Headache</h3><p>Intense pain around one eye. Rare but extremely painful.</p><div class="tags"><span class="tag">One-sided</span><span class="tag">Rare</span></div></div>
+    <div class="type-card"><h3>🌿 Sinus Headache</h3><p>Facial pressure, congestion. Often confused with migraine.</p><div class="tags"><span class="tag">Facial pressure</span></div></div>
+  </div>
+  <div class="section-label">Triggers</div><div class="section-title" style="margin-bottom:16px">Common triggers</div>
+  <div class="trigger-grid">
+    <div class="trigger-item"><span style="font-size:20px;display:block;margin-bottom:5px">😴</span><p style="font-size:11px;color:var(--text2)">Poor sleep</p></div>
+    <div class="trigger-item"><span style="font-size:20px;display:block;margin-bottom:5px">💧</span><p style="font-size:11px;color:var(--text2)">Dehydration</p></div>
+    <div class="trigger-item"><span style="font-size:20px;display:block;margin-bottom:5px">☕</span><p style="font-size:11px;color:var(--text2)">Caffeine</p></div>
+    <div class="trigger-item"><span style="font-size:20px;display:block;margin-bottom:5px">😰</span><p style="font-size:11px;color:var(--text2)">High stress</p></div>
+    <div class="trigger-item"><span style="font-size:20px;display:block;margin-bottom:5px">📱</span><p style="font-size:11px;color:var(--text2)">Screen time</p></div>
+    <div class="trigger-item"><span style="font-size:20px;display:block;margin-bottom:5px">🌤️</span><p style="font-size:11px;color:var(--text2)">Weather change</p></div>
+    <div class="trigger-item"><span style="font-size:20px;display:block;margin-bottom:5px">🍽️</span><p style="font-size:11px;color:var(--text2)">Skipping meals</p></div>
+    <div class="trigger-item"><span style="font-size:20px;display:block;margin-bottom:5px">🌸</span><p style="font-size:11px;color:var(--text2)">Hormonal</p></div>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div class="view" id="view-chat">
+  <div class="section-label">AI Assistant</div><div class="section-title">Talk to AuraSense AI</div>
+  <div style="background:var(--danger-bg);border:1px solid #6b2525;border-left:4px solid var(--danger);border-radius:var(--r2);padding:12px 16px;display:flex;gap:10px;margin-bottom:16px">
+    <span style="font-size:16px;flex-shrink:0">🚨</span>
+    <div><div style="font-weight:600;color:#f08080;font-size:12px">Emergency Warning</div><div style="font-size:11px;color:#c08080">Thunderclap headache, paralysis, speech difficulty, seizures — seek emergency care immediately.</div></div>
+  </div>
+  <div class="chat-wrap">
+    <div class="chat-hdr"><div class="chat-av">🧠</div><div class="chat-hdr-info"><h3>AuraSense AI</h3><p>Neurological Wellness Assistant</p></div><div class="online-dot"></div></div>
+    <div class="chat-msgs" id="chat-messages">
+      <div class="msg bot"><div class="msg-av">🧠</div><div class="msg-bub">Hello! I'm AuraSense. Describe your symptoms and I'll provide compassionate, informed guidance.<br><br><strong>I'm not a doctor — for serious symptoms please consult a medical professional.</strong></div></div>
+    </div>
+    <div class="quick-sugg" id="quick-sugg">
+      <button class="qbtn" onclick="sendQ('I have a throbbing headache on one side with nausea')">One-sided throbbing pain</button>
+      <button class="qbtn" onclick="sendQ('I see flashing lights before my headache')">Flashing lights / aura</button>
+      <button class="qbtn" onclick="sendQ('What Indian foods help prevent migraines?')">Indian foods to eat</button>
+      <button class="qbtn" onclick="sendQ('I get headaches after long screen time')">Screen headache</button>
+    </div>
+    <div class="chat-input-row">
+      <textarea id="chat-input" placeholder="Describe your symptoms or ask anything..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>
+      <button id="send-btn" onclick="sendChat()">➤</button>
+    </div>
+    <div style="font-size:10px;color:var(--muted);text-align:center;padding:8px 16px;border-top:1px solid var(--border)">⚕️ For wellness education only — not medical diagnosis or treatment.</div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="view" id="view-dashboard">
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-card-top"><div class="stat-icon" style="background:#2a204050">🌊</div><span class="sbadge sn">this month</span></div><div class="stat-num" id="s-month">0</div><div class="stat-label">Attacks logged</div></div>
+    <div class="stat-card"><div class="stat-card-top"><div class="stat-icon" style="background:#1a2a4050">📈</div><span class="sbadge sn">average</span></div><div class="stat-num" id="s-pain">—</div><div class="stat-label">Avg pain (1–10)</div></div>
+    <div class="stat-card"><div class="stat-card-top"><div class="stat-icon" style="background:#1a2a2050">⚡</div><span class="sbadge sn">top</span></div><div class="stat-num" id="s-trigger" style="font-size:13px;margin-top:6px">—</div><div class="stat-label">Top trigger</div></div>
+    <div class="stat-card"><div class="stat-card-top"><div class="stat-icon" style="background:#0f2a2050">🌿</div><span class="sbadge sg">total</span></div><div class="stat-num" id="s-total">0</div><div class="stat-label">Total logs</div></div>
+  </div>
+  <div class="grid-2" style="margin-bottom:16px">
+    <div class="chart-card"><div class="chart-title">Migraine Frequency</div><div class="chart-sub">Attacks per week (last 8 weeks)</div><canvas id="freqChart"></canvas></div>
+    <div class="chart-card"><div class="chart-title">Trigger Breakdown</div><div class="chart-sub">What's causing your attacks</div><canvas id="trigChart"></canvas></div>
+  </div>
+  <div class="grid-2">
+    <div class="chart-card"><div class="chart-title">Pain Trend</div><div class="chart-sub">Severity of recent attacks</div><canvas id="painChart"></canvas></div>
+    <div class="chart-card"><div class="chart-title">AI Insights</div><div class="chart-sub">Based on your data</div>
+      <button class="btn btn-primary" style="margin-bottom:10px;font-size:12px" onclick="runAnalysis()">✦ Generate AI Insights</button>
+      <div id="insights-list"><div style="font-size:12px;color:var(--muted)">Click above or log attacks to see AI insights.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOG -->
+<div class="view" id="view-log">
+  <div class="card">
+    <h3>📝 Log a Migraine Attack</h3>
+    <div class="card-sub">Record details to discover your personal patterns over time.</div>
+    <div class="form-grid">
+      <div class="fg"><label>Date</label><input type="date" id="l-date"></div>
+      <div class="fg"><label>Time Started</label><input type="time" id="l-time"></div>
+      <div class="fg full"><label>Pain Level: <strong id="pain-val" style="color:var(--lavender2)">5</strong>/10</label><div class="pain-slider" style="margin-top:5px"><input type="range" id="l-pain" min="1" max="10" value="5" oninput="document.getElementById('pain-val').textContent=this.value"><div class="pain-labels"><span>Mild (1)</span><span>Moderate (5)</span><span>Severe (10)</span></div></div></div>
+      <div class="fg"><label>Duration (hours)</label><input type="number" id="l-dur" min="0.5" max="96" step="0.5" placeholder="e.g. 4"></div>
+      <div class="fg"><label>Location</label><select id="l-loc"><option value="">Select...</option><option>One side (left)</option><option>One side (right)</option><option>Both sides</option><option>Forehead/front</option><option>Back of head</option><option>Behind eyes</option></select></div>
+      <div class="fg full"><label>Symptoms</label><div class="cb-grid">
+        <label class="cb-label"><input type="checkbox" name="sym" value="Nausea"><span>Nausea</span></label>
+        <label class="cb-label"><input type="checkbox" name="sym" value="Vomiting"><span>Vomiting</span></label>
+        <label class="cb-label"><input type="checkbox" name="sym" value="Light sensitivity"><span>Light sensitive</span></label>
+        <label class="cb-label"><input type="checkbox" name="sym" value="Sound sensitivity"><span>Sound sensitive</span></label>
+        <label class="cb-label"><input type="checkbox" name="sym" value="Visual aura"><span>Visual aura</span></label>
+        <label class="cb-label"><input type="checkbox" name="sym" value="Neck stiffness"><span>Neck stiffness</span></label>
+        <label class="cb-label"><input type="checkbox" name="sym" value="Fatigue before"><span>Fatigue before</span></label>
+        <label class="cb-label"><input type="checkbox" name="sym" value="Mood changes"><span>Mood changes</span></label>
+        <label class="cb-label"><input type="checkbox" name="sym" value="Dizziness"><span>Dizziness</span></label>
+      </div></div>
+      <div class="fg full"><label>Triggers</label><div class="cb-grid">
+        <label class="cb-label"><input type="checkbox" name="trg" value="Poor sleep"><span>Poor sleep</span></label>
+        <label class="cb-label"><input type="checkbox" name="trg" value="Dehydration"><span>Dehydration</span></label>
+        <label class="cb-label"><input type="checkbox" name="trg" value="High stress"><span>High stress</span></label>
+        <label class="cb-label"><input type="checkbox" name="trg" value="Screen time"><span>Screen time</span></label>
+        <label class="cb-label"><input type="checkbox" name="trg" value="Skipped meal"><span>Skipped meal</span></label>
+        <label class="cb-label"><input type="checkbox" name="trg" value="Caffeine"><span>Caffeine</span></label>
+        <label class="cb-label"><input type="checkbox" name="trg" value="Weather change"><span>Weather change</span></label>
+        <label class="cb-label"><input type="checkbox" name="trg" value="Alcohol"><span>Alcohol</span></label>
+        <label class="cb-label"><input type="checkbox" name="trg" value="Hormonal"><span>Hormonal</span></label>
+        <label class="cb-label"><input type="checkbox" name="trg" value="Bright light"><span>Bright light</span></label>
+        <label class="cb-label"><input type="checkbox" name="trg" value="Overexertion"><span>Overexertion</span></label>
+        <label class="cb-label"><input type="checkbox" name="trg" value="Unknown"><span>Unknown</span></label>
+      </div></div>
+      <div class="fg"><label>Sleep last night (hrs)</label><input type="number" id="l-sleep" min="0" max="12" step="0.5" placeholder="e.g. 6"></div>
+      <div class="fg"><label>Water intake (glasses)</label><input type="number" id="l-water" min="0" max="20" placeholder="e.g. 4"></div>
+      <div class="fg full"><label>Notes</label><textarea id="l-notes" rows="2" placeholder="Anything else about this attack..."></textarea></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:12px"><button class="btn btn-primary" onclick="saveLog()">Save Log</button><button class="btn btn-ghost" onclick="clearLog()">Clear</button></div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="view" id="view-history">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+    <div class="section-title" style="margin-bottom:0">Attack History</div>
+    <button class="btn btn-danger" style="font-size:11px" onclick="clearAll()">Clear All</button>
+  </div>
+  <div class="log-list" id="history-list"><div class="empty-state"><span style="font-size:26px;display:block;margin-bottom:6px">📋</span>No attacks logged yet.</div></div>
+</div>
+
+<!-- MEDICINE ANALYZER ← NEW FEATURE -->
+<div class="view" id="view-medicine">
+  <div class="section-label">AI Medicine Analysis</div>
+  <div class="section-title">Medicine Analyzer</div>
+  <p class="section-sub">Upload a medicine image or type the name — AI explains what it is, why you're taking it, side effects, and what to know as a migraine patient.</p>
+  <div class="grid-2">
+    <div>
+      <div class="card">
+        <h3>📷 Upload Medicine Image</h3>
+        <div class="card-sub">Take a photo of your medicine strip, bottle, or packaging.</div>
+        <div class="med-drop-zone" id="med-drop-zone"
+          onclick="document.getElementById('med-file').click()"
+          ondragover="event.preventDefault();this.classList.add('drag')"
+          ondragleave="this.classList.remove('drag')"
+          ondrop="handleMedDrop(event)">
+          <div style="font-size:34px;margin-bottom:10px">📷</div>
+          <div style="font-size:14px;font-weight:500;margin-bottom:4px">Click to upload or drag & drop</div>
+          <div style="font-size:12px;color:var(--muted)">Supports JPG, PNG, WEBP · Max 10MB</div>
+          <input type="file" id="med-file" accept="image/*" style="display:none" onchange="handleMedFile(this)">
+        </div>
+        <div id="med-preview" style="display:none;margin-top:14px;text-align:center">
+          <img id="med-img" src="" style="max-width:180px;max-height:180px;border-radius:var(--r2);border:1px solid var(--border2);display:block;margin:0 auto 8px">
+          <div style="font-size:11px;color:var(--teal)" id="med-fname"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>✏️ Or Type Medicine Name</h3>
+        <div class="card-sub">Enter the medicine name to get full AI analysis.</div>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <input type="text" id="med-name-input" placeholder="e.g. Sumatriptan, Ibuprofen, Amitriptyline..." style="flex:1">
+          <button class="btn btn-teal" onclick="analyseMedName()">Analyse</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px">
+          <button class="btn btn-ghost" style="font-size:11px;padding:3px 10px" onclick="setMed('Sumatriptan')">Sumatriptan</button>
+          <button class="btn btn-ghost" style="font-size:11px;padding:3px 10px" onclick="setMed('Propranolol')">Propranolol</button>
+          <button class="btn btn-ghost" style="font-size:11px;padding:3px 10px" onclick="setMed('Amitriptyline')">Amitriptyline</button>
+          <button class="btn btn-ghost" style="font-size:11px;padding:3px 10px" onclick="setMed('Ibuprofen')">Ibuprofen</button>
+          <button class="btn btn-ghost" style="font-size:11px;padding:3px 10px" onclick="setMed('Topiramate')">Topiramate</button>
+          <button class="btn btn-ghost" style="font-size:11px;padding:3px 10px" onclick="setMed('Paracetamol')">Paracetamol</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <h3>📚 My Medicine Log</h3>
+        <div class="card-sub">Medicines you've previously analysed.</div>
+        <div id="med-log-list"><div style="font-size:12px;color:var(--muted)">No medicines analysed yet.</div></div>
+      </div>
+    </div>
+    <div id="med-result-area">
+      <div class="card" style="text-align:center;padding:40px">
+        <div style="font-size:40px;margin-bottom:12px">💊</div>
+        <div style="font-size:15px;font-weight:500;margin-bottom:6px">Ready to Analyse</div>
+        <div style="font-size:12px;color:var(--muted)">Upload a medicine image or type the name on the left to get a full AI analysis including why it's prescribed, how it works, side effects, and migraine-specific insights.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HEALTH REPORT ← NEW FEATURE -->
+<div class="view" id="view-report">
+  <div class="section-label">AI Health Analysis</div>
+  <div class="section-title">Your Complete Health Report</div>
+  <p class="section-sub">AI analyses all your data — attacks, triggers, medicines, lifestyle profile — and generates a full personalised neurological wellness report.</p>
+  <div id="report-area">
+    <div class="card" style="text-align:center;padding:40px">
+      <div style="font-size:44px;margin-bottom:14px">🩺</div>
+      <div style="font-size:16px;font-weight:500;margin-bottom:8px">Generate Your Health Report</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:22px;max-width:420px;margin-left:auto;margin-right:auto;line-height:1.8">The AI will analyse your complete data and provide: headache type assessment, health scores, risk factors, and 8 personalised tips specific to you.</div>
+      <button class="btn btn-primary" style="font-size:14px;padding:12px 28px" onclick="generateReport()" id="report-btn">🧠 Generate My Report</button>
+      <div style="margin-top:12px;font-size:11px;color:var(--muted)">💡 Tip: Log more attacks and fill your profile for a more accurate report.</div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOD -->
+<div class="view" id="view-food">
+  <div class="section-label">Nutrition</div><div class="section-title">Food & Migraine Guide</div>
+  <div class="card"><div class="food-tabs"><button class="food-tab active" onclick="foodTab('good',this)">✅ Eat More</button><button class="food-tab" onclick="foodTab('avoid',this)">❌ Avoid</button><button class="food-tab" onclick="foodTab('mod',this)">⚠️ Moderate</button><button class="food-tab" onclick="foodTab('meal',this)">📋 Meal Plan</button></div><div id="food-content"></div></div>
+  <div class="card"><h3>🤖 AI Meal Suggestion</h3><div class="card-sub">Personalised Indian meal by your trigger.</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+      <select id="f-trigger" style="flex:1;min-width:140px"><option value="">My trigger is...</option><option>Dehydration</option><option>Poor sleep</option><option>High stress</option><option>Skipped meal</option><option>Caffeine</option><option>Hormonal</option></select>
+      <select id="f-meal"><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner">Dinner</option><option value="snack">Snack</option></select>
+      <button class="btn btn-primary" onclick="getFoodAI()">Get Suggestion</button>
+    </div>
+    <div class="ai-box" id="food-ai"><span style="color:var(--muted)">Select your trigger and meal type...</span></div>
+  </div>
+</div>
+
+<!-- LIFESTYLE -->
+<div class="view" id="view-lifestyle">
+  <div class="section-label">Daily Wellness</div><div class="section-title">Lifestyle Plan</div>
+  <div class="grid-2">
+    <div class="card"><h3>🌅 Migraine-Safe Routine</h3><div class="card-sub">Research-backed daily schedule.</div><div id="routine-list"></div></div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card"><h3>🧘 Relief Exercises</h3><div class="card-sub">Do these during early attack phase.</div>
+        <div class="grid-2" style="gap:8px">
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:10px;text-align:center"><span style="font-size:20px">🔄</span><div style="font-size:12px;font-weight:600;margin:5px 0 1px">Neck Rolls</div><div style="font-size:10px;color:var(--muted)">5 mins</div></div>
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:10px;text-align:center"><span style="font-size:20px">👆</span><div style="font-size:12px;font-weight:600;margin:5px 0 1px">Temple Pressure</div><div style="font-size:10px;color:var(--muted)">3 mins</div></div>
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:10px;text-align:center"><span style="font-size:20px">🌊</span><div style="font-size:12px;font-weight:600;margin:5px 0 1px">Scalp Massage</div><div style="font-size:10px;color:var(--muted)">5 mins</div></div>
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:10px;text-align:center"><span style="font-size:20px">👁️</span><div style="font-size:12px;font-weight:600;margin:5px 0 1px">Eye Palming</div><div style="font-size:10px;color:var(--muted)">2 mins</div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0"><h3>🤖 AI Lifestyle Plan</h3><div class="card-sub">Personalised from your data.</div>
+        <button class="btn btn-primary" onclick="getLifestyleAI()" id="life-btn" style="margin-bottom:10px">Generate My Plan</button>
+        <div class="ai-box" id="life-ai"><span style="color:var(--muted)">Your personalised plan will appear here...</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HYDRATION -->
+<div class="view" id="view-hydration">
+  <div class="section-label">Daily Tracker</div><div class="section-title">Hydration Tracker</div>
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:14px">
+      <div><span style="font-family:'DM Serif Display',serif;font-size:40px;color:var(--teal)" id="h-count">0</span><div style="font-size:11px;color:var(--muted)" id="h-goal-txt">Goal: 8 glasses</div></div>
+      <div class="h-glasses" id="h-glasses"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="btn btn-teal" onclick="addGlass()">+ Add Glass</button>
+      <button class="btn btn-ghost" onclick="removeGlass()">− Remove</button>
+      <button class="btn btn-ghost" onclick="resetHydration()">Reset Day</button>
+    </div>
+    <div id="h-msg" style="font-size:13px;color:var(--text2)"></div>
+  </div>
+  <div class="grid-2">
+    <div class="card" style="margin-bottom:0"><h3>Set Goal</h3><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="number" id="h-goal-input" value="8" min="4" max="16" style="width:80px"><span style="font-size:12px;color:var(--muted)">glasses/day</span><button class="btn btn-ghost" style="padding:6px 12px" onclick="setGoal()">Set</button></div></div>
+    <div class="card" style="margin-bottom:0"><h3>Research Insight</h3><div style="font-size:12px;color:var(--text2);background:var(--bg3);border:1px solid var(--border);border-left:3px solid var(--teal);border-radius:var(--r2);padding:12px;margin-top:8px;line-height:1.7">Drinking 1.5 extra litres/day reduced migraine hours by 21 and intensity by 47% (2012 study). In India's heat, aim for 10–12 glasses.</div></div>
+  </div>
+</div>
+
+<!-- BREATHING -->
+<div class="view" id="view-breathing">
+  <div class="section-label">Relaxation</div><div class="section-title">4-7-8 Breathing</div>
+  <div class="grid-2">
+    <div class="card" style="text-align:center">
+      <h3 style="text-align:left">🧘 Breathing Exercise</h3>
+      <div class="card-sub" style="text-align:left">Activates parasympathetic nervous system — reduces migraine intensity.</div>
+      <div class="breath-circle" id="breath-circle" onclick="startBreath()"><div><div style="font-size:24px">🌬️</div><div style="font-size:10px;color:var(--muted);margin-top:3px">Tap to start</div></div></div>
+      <div id="breath-phase" style="font-size:12px;color:var(--text2);margin-bottom:4px;min-height:16px"></div>
+      <div id="breath-text" style="font-size:14px;font-weight:500;color:var(--lavender2)">4-7-8 Breathing</div>
+      <div id="breath-sub" style="font-size:11px;color:var(--muted);margin-top:2px">Click the circle to begin</div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><button class="btn btn-ghost" onclick="stopBreath()">Stop</button><select id="breath-cycles"><option value="3">3 cycles</option><option value="5" selected>5 cycles</option><option value="8">8 cycles</option></select></div>
+      <div id="breath-done" style="display:none;margin-top:10px;padding:9px;background:#0f2a20;border:1px solid #1a4a30;border-radius:var(--r2);font-size:12px;color:var(--green)">✓ Session complete! Great work.</div>
+    </div>
+    <div class="card"><h3>🌿 Relief Methods</h3><div class="card-sub">Use alongside breathing.</div>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:11px"><div style="font-size:12px;font-weight:500;margin-bottom:2px">🧊 Cold Compress</div><div style="font-size:11px;color:var(--muted)">Apply to forehead for 15 mins. Constricts blood vessels and reduces pain.</div></div>
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:11px"><div style="font-size:12px;font-weight:500;margin-bottom:2px">🌙 Dark Room Rest</div><div style="font-size:11px;color:var(--muted)">20 mins in dark quiet room reduces attack duration by 30–40%.</div></div>
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:11px"><div style="font-size:12px;font-weight:500;margin-bottom:2px">☕ Adrak Chai</div><div style="font-size:11px;color:var(--muted)">Ginger tea — anti-inflammatory. Reduces nausea in early attack phase.</div></div>
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:11px"><div style="font-size:12px;font-weight:500;margin-bottom:2px">🪷 Lavender Aroma</div><div style="font-size:11px;color:var(--muted)">15 mins of lavender oil shown to reduce migraine severity in studies.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="view" id="view-profile">
+  <div style="background:linear-gradient(135deg,#1a1a2a,#1a2040);border:1px solid var(--border2);border-radius:var(--r);padding:20px;margin-bottom:16px;display:flex;align-items:center;gap:16px">
+    <div style="width:54px;height:54px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--teal2));display:flex;align-items:center;justify-content:center;font-size:20px">🧠</div>
+    <div><div style="font-family:'DM Serif Display',serif;font-size:20px" id="p-name-disp">Your Profile</div><div style="font-size:12px;color:var(--muted)" id="p-meta-disp">Complete your profile for personalised AI insights</div></div>
+    <div style="margin-left:auto;text-align:center;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px 20px"><div style="font-family:'DM Serif Display',serif;font-size:28px;color:var(--teal)" id="p-score">—</div><div style="font-size:10px;color:var(--muted)">Wellness Score</div></div>
+  </div>
+  <div class="card"><h3>Personal Information</h3><div class="card-sub">Stored securely in your account on this device.</div>
+    <div class="form-grid">
+      <div class="fg"><label>Full Name</label><input type="text" id="p-name" placeholder="Your name"></div>
+      <div class="fg"><label>Age</label><input type="number" id="p-age" min="10" max="100" placeholder="e.g. 22"></div>
+      <div class="fg"><label>Gender</label><select id="p-gender"><option value="">Select...</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select></div>
+      <div class="fg"><label>Work / Study</label><select id="p-work"><option value="">Select...</option><option>Student</option><option>Office/desk work</option><option>Work from home</option><option>Physical work</option><option>Other</option></select></div>
+    </div>
+  </div>
+  <div class="card"><h3>Daily Habits</h3><div class="card-sub">Used for personalised AI recommendations.</div>
+    <div class="form-grid">
+      <div class="fg"><label>Avg Sleep (hrs/night)</label><input type="number" id="p-sleep" min="1" max="12" step="0.5" placeholder="e.g. 7"></div>
+      <div class="fg"><label>Daily Water (glasses)</label><input type="number" id="p-water" min="1" max="20" placeholder="e.g. 8"></div>
+      <div class="fg"><label>Screen Time (hrs/day)</label><input type="number" id="p-screen" min="0" max="24" step="0.5" placeholder="e.g. 6"></div>
+      <div class="fg"><label>Stress Level</label><select id="p-stress"><option value="">Select...</option><option>Low</option><option>Moderate</option><option>High</option><option>Very high</option></select></div>
+      <div class="fg"><label>Exercise</label><select id="p-exercise"><option value="">Select...</option><option>Daily</option><option>3–4 times/week</option><option>1–2 times/week</option><option>Rarely</option><option>Never</option></select></div>
+      <div class="fg"><label>Caffeine</label><select id="p-caffeine"><option value="">Select...</option><option>None</option><option>1 cup/day</option><option>2–3 cups/day</option><option>4+ cups/day</option></select></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px"><button class="btn btn-primary" onclick="saveProfile()">Save Profile</button></div>
+</div>
+
+<!-- SCORE -->
+<div class="view" id="view-score">
+  <div class="section-label">Analytics</div><div class="section-title">Wellness Score</div>
+  <div class="grid-2">
+    <div class="card"><h3>⭐ Overall Score</h3><div class="card-sub">Based on frequency, pain level, and hydration.</div>
+      <div style="text-align:center;padding:16px 0"><div style="font-family:'DM Serif Display',serif;font-size:54px;color:var(--teal)" id="ws-score">—</div><div style="font-size:13px;color:var(--muted)" id="ws-status">Log attacks to calculate score</div></div>
+      <div class="score-breakdown" id="ws-breakdown"></div>
+    </div>
+    <div class="card"><h3>🤖 Improvement Tips</h3><div class="card-sub">AI advice to raise your score.</div>
+      <button class="btn btn-primary" onclick="getScoreAI()" style="margin-bottom:10px">Get My Tips</button>
+      <div class="ai-box" id="score-ai"><span style="color:var(--muted)">Click above for personalised tips...</span></div>
+    </div>
+  </div>
+</div>
+
+</div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// DATA LAYER — MongoDB Atlas via server API
+// ════════════════════════════════════════════════════════
+let authToken = localStorage.getItem('as_token') || '';
+let currentUser = JSON.parse(localStorage.getItem('as_user') || 'null');
+let logsCache = null;
+let medsCache = null;
+
+const setAuth = (token, user) => {
+  authToken = token; currentUser = user;
+  localStorage.setItem('as_token', token);
+  localStorage.setItem('as_user', JSON.stringify(user));
+};
+const clearAuth = () => {
+  authToken=''; currentUser=null;
+  localStorage.removeItem('as_token');
+  localStorage.removeItem('as_user');
+};
+const authHeaders = () => ({'Content-Type':'application/json','Authorization':`Bearer ${authToken}`});
+
+async function apiGet(url){
+  const res=await fetch(url,{headers:authHeaders()});
+  if(res.status===401){doLogout();throw new Error('Session expired');}
+  return res.json();
+}
+async function apiPost(url,body){
+  const res=await fetch(url,{method:'POST',headers:authHeaders(),body:JSON.stringify(body)});
+  if(res.status===401){doLogout();throw new Error('Session expired');}
+  return res.json();
+}
+async function apiPut(url,body){
+  const res=await fetch(url,{method:'PUT',headers:authHeaders(),body:JSON.stringify(body)});
+  return res.json();
+}
+async function apiDelete(url){
+  const res=await fetch(url,{method:'DELETE',headers:authHeaders()});
+  return res.json();
+}
+function invalidateCache(){logsCache=null;medsCache=null;}
+
+async function getLogs(){
+  if(logsCache)return logsCache;
+  const data=await apiGet('/api/logs');
+  logsCache=data.logs||[];return logsCache;
+}
+async function getMeds(){
+  if(medsCache)return medsCache;
+  const data=await apiGet('/api/medicines');
+  medsCache=data.medicines||[];return medsCache;
+}
+
+// Hydration stays local (device-specific daily tracking)
+const getHyd=()=>{
+  const h=JSON.parse(localStorage.getItem('as_hyd')||'{"glasses":0,"goal":8,"date":""}');
+  const t=new Date().toDateString();
+  if(h.date!==t){h.glasses=0;h.date=t;saveHyd(h);}
+  return h;
+};
+const saveHyd=h=>localStorage.setItem('as_hyd',JSON.stringify(h));
+
+async function dataSum(){
+  const logs=await getLogs(),meds=await getMeds(),p=currentUser||{};
+  const tCount={};
+  logs.forEach(l=>(l.triggers||[]).forEach(t=>{tCount[t]=(tCount[t]||0)+1;}));
+  const top=Object.entries(tCount).sort((a,b)=>b[1]-a[1]).slice(0,3).map(t=>t[0]);
+  const sl=logs.filter(l=>l.sleep);
+  return{
+    total:logs.length,
+    avgPain:logs.length?(logs.reduce((s,l)=>s+l.pain,0)/logs.length).toFixed(1):'N/A',
+    avgSleep:sl.length?(sl.reduce((s,l)=>s+l.sleep,0)/sl.length).toFixed(1):'N/A',
+    topTriggers:top,profile:p,
+    meds:meds.map(m=>m.name).join(', ')||'none'
+  };
+}
+
+// ════════════════════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════════════════════
+function authTab(tab,el){
+  document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');
+  document.getElementById('login-form').style.display=tab==='login'?'block':'none';
+  document.getElementById('signup-form').style.display=tab==='signup'?'block':'none';
+}
+
+async function doLogin(){
+  const email=document.getElementById('li-email').value.trim().toLowerCase();
+  const pass=document.getElementById('li-pass').value;
+  const err=document.getElementById('li-err');
+  if(!email||!pass){showErr(err,'Please enter email and password.');return;}
+  try{
+    const data=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pass})}).then(r=>r.json());
+    if(data.error){showErr(err,data.error);return;}
+    setAuth(data.token,data.user);
+    err.style.display='none';
+    startApp(data.user);
+  }catch(e){showErr(err,'Connection error. Make sure the server is running.');}
+}
+
+async function doSignup(){
+  const name=document.getElementById('su-name').value.trim();
+  const age=document.getElementById('su-age').value;
+  const email=document.getElementById('su-email').value.trim().toLowerCase();
+  const pass=document.getElementById('su-pass').value;
+  const gender=document.getElementById('su-gender').value;
+  const work=document.getElementById('su-work').value;
+  const err=document.getElementById('su-err'),ok=document.getElementById('su-ok');
+  if(!name||!email||!pass){showErr(err,'Please fill all required fields.');return;}
+  if(pass.length<6){showErr(err,'Password must be at least 6 characters.');return;}
+  try{
+    const data=await fetch('/api/auth/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,password:pass,age,gender,work})}).then(r=>r.json());
+    if(data.error){showErr(err,data.error);return;}
+    err.style.display='none';
+    ok.textContent='✓ Account created! Signing you in...';ok.style.display='block';
+    setAuth(data.token,data.user);
+    setTimeout(()=>startApp(data.user),1000);
+  }catch(e){showErr(err,'Connection error. Make sure the server is running.');}
+}
+
+function showErr(el,msg){el.textContent=msg;el.style.display='block';}
+
+function startApp(user){
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  const initials=(user.name||'U').split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('user-av').textContent=initials;
+  document.getElementById('user-name-sb').textContent=user.name||'User';
+  document.getElementById('user-email-sb').textContent=user.email||'';
+  invalidateCache();
+  initApp();
+}
+
+function doLogout(){
+  if(!confirm('Sign out of AuraSense?'))return;
+  clearAuth();invalidateCache();
+  document.getElementById('app').style.display='none';
+  document.getElementById('auth-screen').style.display='flex';
+  showToast('Signed out');
+}
+
+function checkSession(){
+  if(authToken&&currentUser){startApp(currentUser);return;}
+  document.getElementById('auth-screen').style.display='flex';
+}
+
+// ════════════════════════════════════════════════════════
+// CLAUDE AI CORE — always goes through YOUR server (no personal key needed)
+// ════════════════════════════════════════════════════════
+// Always same-origin: this page must be opened via http://localhost:3000
+// (Do NOT use VS Code Live Server — it runs on a different port and
+// is treated as a totally separate site by the browser.)
+const API_PROXY = '/api/chat';
+
+async function claudeAI(prompt, system, imgBase64, imgType) {
+  const body = { prompt, system };
+  if (imgBase64) { body.imageBase64 = imgBase64; body.imageType = imgType || 'image/jpeg'; }
+
+  let res;
+  try {
+    res = await fetch(API_PROXY, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+  } catch (networkErr) {
+    showToast('Cannot reach AuraSense server', 'err');
+    throw new Error('servered');
+  }
+
+  if (!res.ok) {
+    const e = await res.json().catch(() => ({}));
+    throw new Error(e.error || 'Server error');
+  }
+  const data = await res.json();
+  return data.text || 'Unable to generate response.';
+}
+
+async function aiBox(prompt,boxId,btnId,system,img,mt){
+  const box=document.getElementById(boxId);if(!box)return;
+  if(btnId){const b=document.getElementById(btnId);if(b)b.disabled=true;}
+  box.innerHTML='<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+  box.classList.add('loading');
+  try{
+    const text=await claudeAI(prompt,system,img,mt);
+    box.classList.remove('loading');box.innerHTML=text;
+  }catch(e){
+    box.classList.remove('loading');
+    box.innerHTML=`<span style="color:var(--danger)">${e.message==='servered'?'Cannot reach the AuraSense server. Make sure "node server.js" is running, and open this page via http://localhost:3000 (not Live Server).':'Connection error. Please try again.'}</span>`;
+  }
+  if(btnId){const b=document.getElementById(btnId);if(b)b.disabled=false;}
+}
+
+// ════════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════════
+const PI={home:{t:'Home',s:'AI-powered neurological wellness'},learn:{t:'Learn About Migraines',s:'Stages, types, and triggers'},chat:{t:'AI Chat',s:'Personalised migraine guidance'},dashboard:{t:'Dashboard',s:'Your wellness at a glance'},log:{t:'Log Attack',s:'Record a migraine episode'},history:{t:'Attack History',s:'All your logged attacks'},medicine:{t:'Medicine Analyzer',s:'AI-powered medicine analysis — name or image'},report:{t:'Health Report',s:'Your complete AI neurological wellness report'},food:{t:'Food Engine',s:'Nutrition guidance for migraine management'},lifestyle:{t:'Lifestyle Plan',s:'Daily routines and relief exercises'},hydration:{t:'Hydration Tracker',s:'Track daily water intake'},breathing:{t:'Breathing & Relaxation',s:'4-7-8 technique for migraine relief'},profile:{t:'My Profile',s:'Account settings and daily habits'},score:{t:'Wellness Score',s:'Track your neurological wellness over time'}};
+
+async function nav(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const v=document.getElementById('view-'+id);if(v)v.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{if(n.getAttribute('onclick')===`nav('${id}')`)n.classList.add('active');});
+  const info=PI[id]||{t:id,s:''};
+  document.getElementById('topbar-title').textContent=info.t;
+  document.getElementById('topbar-sub').textContent=info.s;
+  if(id==='dashboard')await renderDashboard();
+  if(id==='history')await renderHistory();
+  if(id==='lifestyle')renderRoutine();
+  if(id==='hydration')renderHydration();
+  if(id==='profile')loadProfile();
+  if(id==='score')await renderScore();
+  if(id==='food')foodTab('good',document.querySelector('.food-tab'));
+  if(id==='medicine')await renderMedLog();
+  await updateMiniScore();
+}
+
+// ════════════════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════════════════
+let charts={};
+async function renderDashboard(){
+  const logs=await getLogs(),now=new Date();
+  const thisMonth=logs.filter(l=>{const d=new Date(l.date);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();});
+  document.getElementById('s-month').textContent=thisMonth.length;
+  document.getElementById('s-total').textContent=logs.length;
+  document.getElementById('s-pain').textContent=logs.length?(logs.reduce((s,l)=>s+l.pain,0)/logs.length).toFixed(1):'—';
+  const tCount={};logs.forEach(l=>(l.triggers||[]).forEach(t=>{tCount[t]=(tCount[t]||0)+1;}));
+  const topT=Object.entries(tCount).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('s-trigger').textContent=topT?topT[0]:'None yet';
+  const weeks=[],wC=[];
+  for(let i=7;i>=0;i--){const ws=new Date(now);ws.setDate(ws.getDate()-i*7);const we=new Date(ws);we.setDate(we.getDate()+7);weeks.push('W'+(8-i));wC.push(logs.filter(l=>{const d=new Date(l.date);return d>=ws&&d<we;}).length);}
+  mkChart('freqChart','bar',weeks,wC,'#7c6fcd','Attacks');
+  const tt=Object.entries(tCount).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  if(tt.length)mkDoughnut('trigChart',tt.map(t=>t[0]),tt.map(t=>t[1]));
+  const rec=[...logs].reverse().slice(-8);
+  mkChart('painChart','line',rec.map(l=>l.date.slice(5)),rec.map(l=>l.pain),'#b8aee0','Pain');
+  renderInsights(logs,tCount);
+}
+Chart.defaults.color='rgba(180,175,212,0.8)';
+Chart.defaults.font={family:"'Sora',sans-serif",size:11};
+const GR={color:'rgba(46,46,74,0.4)'};
+function mkChart(id,type,labels,data,color,label){
+  if(charts[id])charts[id].destroy();
+  const ctx=document.getElementById(id)?.getContext('2d');if(!ctx)return;
+  charts[id]=new Chart(ctx,{type,data:{labels,datasets:[{label,data,backgroundColor:type==='bar'?color+'80':color+'20',borderColor:color,borderWidth:1.5,borderRadius:type==='bar'?5:0,tension:0.4,fill:type==='line',pointBackgroundColor:color,pointRadius:3}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:GR},y:{grid:GR,beginAtZero:true}}}});
+}
+function mkDoughnut(id,labels,data){
+  if(charts[id])charts[id].destroy();
+  const ctx=document.getElementById(id)?.getContext('2d');if(!ctx)return;
+  charts[id]=new Chart(ctx,{type:'doughnut',data:{labels,datasets:[{data,backgroundColor:['#7c6fcd','#5bbfb0','#e0b050','#e07070','#5b9fe0'],borderWidth:0}]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{boxWidth:8,padding:7}}}}});
+}
+function renderInsights(logs,tCount){
+  const list=document.getElementById('insights-list');if(!list)return;
+  if(!logs.length){list.innerHTML='<div style="font-size:12px;color:var(--muted)">Log attacks to see insights.</div>';return;}
+  const ins=[];
+  const top=Object.entries(tCount).sort((a,b)=>b[1]-a[1])[0];
+  if(top)ins.push({i:'⚡',t:`<strong>${top[0]}</strong> appears in ${top[1]} attacks — your primary trigger.`});
+  const sl=logs.filter(l=>l.sleep);const avgS=sl.length?sl.reduce((s,l)=>s+l.sleep,0)/sl.length:0;
+  if(avgS&&avgS<7)ins.push({i:'😴',t:`Avg sleep before attacks: <strong>${avgS.toFixed(1)}hrs</strong>. Aim for 7–8 hours.`});
+  const wl=logs.filter(l=>l.water);const avgW=wl.length?wl.reduce((s,l)=>s+l.water,0)/wl.length:0;
+  if(avgW&&avgW<6)ins.push({i:'💧',t:`Only <strong>${avgW.toFixed(0)} glasses</strong> water before attacks. Hydration is your easiest win.`});
+  if(!ins.length)ins.push({i:'🌿',t:'Keep logging — more data reveals more patterns.'});
+  list.innerHTML=ins.map(x=>`<div style="display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)"><span style="font-size:15px;flex-shrink:0">${x.i}</span><div style="font-size:12px;color:var(--text2);line-height:1.6">${x.t}</div></div>`).join('');
+}
+async function runAnalysis(){
+  const d=await dataSum();
+  const list=document.getElementById('insights-list');
+  list.innerHTML='<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+  const prompt=`Analyse this migraine data:\nAttacks: ${d.total}, Avg pain: ${d.avgPain}/10, Avg sleep: ${d.avgSleep}hrs\nTop triggers: ${d.topTriggers.join(', ')||'unknown'}\nProfile: Age ${d.profile.age||'?'}, ${d.profile.work||'unknown'}, stress: ${d.profile.stress||'unknown'}\nMedicines: ${d.meds}\n\nGive: 1) Pattern summary 2) Top 3 risk factors 3) Immediate actions 4) 30-day improvement plan. Be compassionate. Use HTML formatting.`;
+  try{const text=await claudeAI(prompt);list.innerHTML=text;}
+  catch(e){list.innerHTML=`<span style="font-size:12px;color:var(--danger)">${e.message==='servered'?'Cannot reach the server. Make sure it is running and you opened this page via localhost:3000.':'Connection error.'}</span>`;}
+}
+
+// ════════════════════════════════════════════════════════
+// LOG
+// ════════════════════════════════════════════════════════
+function getChecked(n){return[...document.querySelectorAll(`input[name="${n}"]:checked`)].map(c=>c.value);}
+async function saveLog(){
+  const date=document.getElementById('l-date').value;
+  if(!date){showToast('Please select a date','err');return;}
+  const log={date,time:document.getElementById('l-time').value,pain:+document.getElementById('l-pain').value,duration:+document.getElementById('l-dur').value||0,location:document.getElementById('l-loc').value,symptoms:getChecked('sym'),triggers:getChecked('trg'),sleep:+document.getElementById('l-sleep').value||0,water:+document.getElementById('l-water').value||0,notes:document.getElementById('l-notes').value};
+  try{
+    const data=await apiPost('/api/logs',log);
+    if(data.error){showToast(data.error,'err');return;}
+    invalidateCache();clearLog();showToast('✓ Attack logged!');nav('dashboard');
+  }catch(e){showToast('Failed to save log','err');}
+}
+function clearLog(){
+  document.getElementById('l-pain').value=5;document.getElementById('pain-val').textContent='5';
+  ['l-dur','l-sleep','l-water','l-notes'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('l-loc').value='';
+  document.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=false);
+}
+async function renderHistory(){
+  const list=document.getElementById('history-list');if(!list)return;
+  list.innerHTML='<div class="empty-state"><span style="font-size:24px;display:block;margin-bottom:6px">⏳</span>Loading...</div>';
+  try{
+    const logs=await getLogs();
+    if(!logs.length){list.innerHTML='<div class="empty-state"><span style="font-size:24px;display:block;margin-bottom:6px">📋</span>No attacks logged yet.</div>';return;}
+    const clr=['','#5bc4a0','#5bc4a0','#a0c45b','#c4b85b','#c4b85b','#e0b050','#e0a050','#e07050','#e05050','#e03030'];
+    list.innerHTML=logs.map(l=>`<div class="log-item"><div class="log-sev" style="background:${clr[l.pain]||'#888'}"></div><div class="log-info"><div class="log-date">${new Date(l.date+'T12:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}${l.time?' at '+l.time:''}</div><div class="log-meta">${l.location||'Location unknown'} · ${l.duration?l.duration+'hrs':'?'} · Triggers: ${(l.triggers||[]).join(', ')||'Not recorded'}</div></div><div class="log-pain" style="color:${clr[l.pain]||'#888'}">${l.pain}<span style="font-size:10px;color:var(--muted)">/10</span></div><button onclick="delLog('${l._id}')" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:3px">✕</button></div>`).join('');
+  }catch(e){list.innerHTML='<div class="empty-state">Failed to load logs. Please refresh.</div>';}
+}
+async function delLog(id){
+  try{await apiDelete(`/api/logs/${id}`);invalidateCache();renderHistory();showToast('Log deleted');}
+  catch(e){showToast('Failed to delete','err');}
+}
+async function clearAll(){
+  if(!confirm('Clear all data? Cannot be undone.'))return;
+  await apiDelete('/api/logs');invalidateCache();renderHistory();renderDashboard();showToast('All data cleared');
+}
+
+// ════════════════════════════════════════════════════════
+// CHAT
+// ════════════════════════════════════════════════════════
+const EMERG=['thunderclap','worst headache of my life','sudden severe','paralysis','paralyzed','cant speak','speech difficulty','seizure','fainting','fainted','chest pain','sudden blindness'];
+function isEmerg(t){return EMERG.some(k=>t.toLowerCase().includes(k));}
+function addMsg(text,role,emerg){
+  const c=document.getElementById('chat-messages');
+  const d=document.createElement('div');
+  d.className='msg '+role+(emerg?' emg':'');
+  d.innerHTML=`<div class="msg-av">${role==='bot'?'🧠':'👤'}</div><div class="msg-bub">${text}</div>`;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function addTyping(){
+  const c=document.getElementById('chat-messages');
+  const d=document.createElement('div');d.className='msg bot';d.id='typing-msg';
+  d.innerHTML=`<div class="msg-av">🧠</div><div class="msg-bub"><div style="display:flex;gap:4px"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function removeTyping(){const t=document.getElementById('typing-msg');if(t)t.remove();}
+function sendQ(t){document.getElementById('chat-input').value=t;sendChat();}
+async function sendChat(){
+  const inp=document.getElementById('chat-input'),btn=document.getElementById('send-btn');
+  const text=inp.value.trim();if(!text)return;
+  document.getElementById('quick-sugg').style.display='none';
+  addMsg(text,'user');inp.value='';inp.style.height='auto';btn.disabled=true;
+  if(isEmerg(text)){setTimeout(()=>{addMsg('🚨 <strong>EMERGENCY WARNING:</strong> Please <strong>seek emergency medical attention immediately</strong> or call emergency services. Do not delay. AuraSense cannot help with emergencies.','bot',true);btn.disabled=false;},500);return;}
+  addTyping();
+  const d=await dataSum();
+  const sys=`You are AuraSense, a compassionate AI wellness assistant for migraine education. Patient context: ${d.total} attacks logged, avg pain ${d.avgPain}/10, top triggers: ${d.topTriggers.join(', ')||'unknown'}, medicines: ${d.meds}. RULES: Never diagnose directly — say "may be associated with". Recommend doctor for persistent/severe symptoms. Max 3-4 paragraphs. End with one actionable tip. Mention Indian remedies when relevant (ginger, tulsi, coconut water, almonds). Use simple HTML.`;
+  try{const reply=await claudeAI(text,sys);removeTyping();addMsg(reply,'bot');}
+  catch(e){removeTyping();addMsg(e.message==='servered'?'Cannot reach the AuraSense server. Make sure "node server.js" is running and this page is opened via http://localhost:3000.':'Connection error. Please try again.','bot');}
+  btn.disabled=false;
+}
+
+// ════════════════════════════════════════════════════════
+// MEDICINE ANALYZER
+// ════════════════════════════════════════════════════════
+let medImg64=null,medImgType=null;
+
+function handleMedFile(input){
+  const file=input.files[0];if(!file)return;
+  if(file.size>10*1024*1024){showToast('File too large (max 10MB)','err');return;}
+  const reader=new FileReader();
+  reader.onload=e=>{
+    medImg64=e.target.result.split(',')[1];
+    medImgType=file.type;
+    document.getElementById('med-img').src=e.target.result;
+    document.getElementById('med-fname').textContent=file.name;
+    document.getElementById('med-preview').style.display='block';
+    document.getElementById('med-drop-zone').style.borderColor='var(--teal)';
+    analyseMedImage();
+  };
+  reader.readAsDataURL(file);
+}
+function handleMedDrop(e){
+  e.preventDefault();
+  document.getElementById('med-drop-zone').classList.remove('drag');
+  const file=e.dataTransfer.files[0];
+  if(file&&file.type.startsWith('image/')){handleMedFile({files:[file]});}
+}
+function setMed(name){document.getElementById('med-name-input').value=name;analyseMedName();}
+
+async function analyseMedImage(){
+  const area=document.getElementById('med-result-area');
+  area.innerHTML=`<div class="card"><div class="ai-box loading"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div><span style="margin-left:8px;color:var(--muted);font-size:13px">Identifying and analysing medicine...</span></div></div>`;
+  const prompt=`Look at this medicine image carefully. Identify all medicine names visible on the packaging/strip/bottle. Then provide a complete medical analysis in this exact JSON format (respond ONLY with valid JSON, no markdown, no extra text):
+{"name":"Medicine Name","generic_name":"Generic/chemical name if different","type":"Drug class e.g. Triptan, NSAID, Beta-blocker, Anticonvulsant","purpose":"What medical condition(s) it treats","migraine_connection":"Detailed explanation of how this medicine relates to migraines — is it used for acute migraine attacks, prevention, associated symptoms like nausea? Be specific.","how_it_works":"Clear explanation of mechanism of action in simple language","common_side_effects":["side effect 1","side effect 2","side effect 3","side effect 4"],"dosage_notes":"General dosage information (note: patient should follow doctor prescription)","food_drug_interactions":"Specific foods, drinks, or drugs to avoid while taking this","warnings":"Critical warnings and contraindications","migraine_tips":"Specific tips for migraine patients taking this medicine","alternatives":"Other medicines used for the same purpose","positive_notes":"What patients should know that is reassuring about this medicine"}`;
+  const sys='You are a clinical pharmacology AI assistant. Analyse medicine images accurately and provide helpful, comprehensive information. Always remind patients to follow their doctor\'s prescription. Focus especially on migraine relevance.';
+  try{const text=await claudeAI(prompt,sys,medImg64,medImgType);renderMedResult(text);}
+  catch(e){area.innerHTML=`<div class="card"><div style="color:var(--danger);font-size:13px;text-align:center;padding:20px">${e.message==='servered'?'Cannot reach the server. Make sure it is running and you opened this page via localhost:3000.':'Failed to analyse image. Try typing the medicine name instead.'}</div></div>`;}
+}
+
+async function analyseMedName(){
+  const name=document.getElementById('med-name-input').value.trim();
+  if(!name){showToast('Please enter a medicine name','err');return;}
+  const area=document.getElementById('med-result-area');
+  area.innerHTML=`<div class="card"><div class="ai-box loading"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div><span style="margin-left:8px;color:var(--muted);font-size:13px">Analysing ${name}...</span></div></div>`;
+  const prompt=`Provide a complete medical analysis of the medicine "${name}" in this exact JSON format (respond ONLY with valid JSON, no markdown):
+{"name":"${name}","generic_name":"Generic name if brand name given","type":"Drug class","purpose":"Medical conditions it treats","migraine_connection":"Detailed explanation of how this medicine relates to migraines — is it for acute attacks, prevention, or associated symptoms? Be specific and helpful.","how_it_works":"Mechanism of action in simple language","common_side_effects":["effect 1","effect 2","effect 3","effect 4"],"dosage_notes":"General dosage info","food_drug_interactions":"Foods/substances to avoid","warnings":"Important warnings and contraindications","migraine_tips":"Specific tips for migraine patients taking this medicine","alternatives":"Alternative medicines for same purpose","positive_notes":"Reassuring information for patients"}`;
+  const sys='You are a clinical pharmacology AI assistant. Provide accurate, comprehensive medicine information. Always note that patients should follow their doctor\'s prescription. Focus on migraine relevance.';
+  try{const text=await claudeAI(prompt,sys);renderMedResult(text,name);}
+  catch(e){area.innerHTML=`<div class="card"><div style="color:var(--danger);font-size:13px;text-align:center;padding:20px">${e.message==='servered'?'Cannot reach the server. Make sure it is running.':'Error. Please try again.'}</div></div>`;}
+}
+
+async function renderMedResult(text,fallbackName){
+  const area=document.getElementById('med-result-area');
+  let m;
+  try{const clean=text.replace(/```json|```/g,'').trim();m=JSON.parse(clean);}
+  catch(e){area.innerHTML=`<div class="card"><div class="ai-box">${text}</div></div>`;return;}
+  // Save to MongoDB
+  try{
+    await apiPost('/api/medicines',{name:m.name||fallbackName||'Medicine',type:m.type||'',purpose:m.purpose||''});
+    invalidateCache();renderMedLog();
+  }catch(e){console.log('Could not save medicine to DB');}
+
+  const isMigraine=(m.migraine_connection||'').toLowerCase().includes('migrain');
+  area.innerHTML=`<div class="card" style="margin-bottom:0">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)">
+      <div style="width:46px;height:46px;border-radius:11px;background:linear-gradient(135deg,#2a2040,#1a2a40);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">💊</div>
+      <div>
+        <div style="font-size:16px;font-weight:600">${m.name||fallbackName||'Medicine'}</div>
+        ${m.generic_name&&m.generic_name!==m.name?`<div style="font-size:11px;color:var(--muted)">${m.generic_name}</div>`:''}
+        <div style="font-size:12px;color:var(--teal);margin-top:1px">${m.type||'Pharmaceutical'}</div>
+      </div>
+      ${isMigraine?`<div style="margin-left:auto;background:#2a2040;border:1px solid var(--accent);border-radius:50px;padding:3px 12px;font-size:11px;color:var(--lavender2)">🧠 Migraine Medicine</div>`:''}
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:10px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Purpose</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.7">${m.purpose||'—'}</div>
+    </div>
+    <div style="background:${isMigraine?'#1a2040':'var(--bg3)'};border:1px solid ${isMigraine?'var(--accent)':'var(--border)'};border-radius:var(--r2);padding:13px;margin-bottom:12px">
+      <div style="font-size:10px;font-weight:600;color:var(--lavender2);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">🧠 Migraine Connection</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.7">${m.migraine_connection||'—'}</div>
+    </div>
+    <div class="med-sections">
+      <div class="med-sec"><div class="med-sec-title">⚙️ How It Works</div><div class="med-sec-text">${m.how_it_works||'—'}</div></div>
+      <div class="med-sec"><div class="med-sec-title">⚠️ Side Effects</div><div class="med-sec-text">${Array.isArray(m.common_side_effects)?m.common_side_effects.map(s=>`• ${s}`).join('<br>'):m.common_side_effects||'—'}</div></div>
+      <div class="med-sec"><div class="med-sec-title">🍽️ Food & Drug Interactions</div><div class="med-sec-text">${m.food_drug_interactions||'—'}</div></div>
+      <div class="med-sec"><div class="med-sec-title">💡 Tips for Migraine Patients</div><div class="med-sec-text">${m.migraine_tips||'—'}</div></div>
+      <div class="med-sec" style="grid-column:1/-1"><div class="med-sec-title">✅ Good to Know</div><div class="med-sec-text" style="color:var(--green)">${m.positive_notes||'—'}</div></div>
+    </div>
+    <div class="med-warning-box"><strong>⚕️ Important:</strong> ${m.warnings||'Always follow your doctor\'s prescription. Do not self-medicate or change dosage without consulting your healthcare provider.'}</div>
+  </div>`;
+}
+
+async function renderMedLog(){
+  const list=document.getElementById('med-log-list');if(!list)return;
+  try{
+    const meds=await getMeds();
+    if(!meds.length){list.innerHTML='<div style="font-size:12px;color:var(--muted)">No medicines analysed yet.</div>';return;}
+    list.innerHTML=meds.slice(0,5).map(m=>`<div class="med-log-item"><span style="font-size:18px">💊</span><div style="flex:1"><div style="font-size:13px;font-weight:500">${m.name}</div><div style="font-size:10px;color:var(--muted)">${m.type||''} · ${m.date}</div></div><button onclick="setMed('${m.name}')" style="background:none;border:1px solid var(--border2);color:var(--lavender2);padding:2px 9px;border-radius:50px;font-size:11px;cursor:pointer;font-family:'Sora',sans-serif">View</button></div>`).join('');
+  }catch(e){list.innerHTML='<div style="font-size:12px;color:var(--muted)">No medicines analysed yet.</div>';}
+}
+
+// ════════════════════════════════════════════════════════
+// HEALTH REPORT
+// ════════════════════════════════════════════════════════
+async function generateReport(){
+  const d=await dataSum();
+  const btn=document.getElementById('report-btn');if(btn)btn.disabled=true;
+  const area=document.getElementById('report-area');
+  area.innerHTML=`<div class="card"><div class="ai-box loading"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div><span style="margin-left:10px;font-size:13px;color:var(--muted)">Generating your complete health report... This may take a moment.</span></div></div>`;
+  const prompt=`Generate a complete neurological health report for this patient. Respond ONLY in valid JSON with no markdown:
+Patient: Name="${d.profile.name||'Patient'}", Age=${d.profile.age||'unknown'}, Gender=${d.profile.gender||'unknown'}, Work=${d.profile.work||'unknown'}
+Migraine data: ${d.total} attacks logged, avg pain ${d.avgPain}/10, avg sleep before attacks: ${d.avgSleep}hrs
+Top triggers: ${d.topTriggers.join(', ')||'not identified'}
+Medicines currently taking: ${d.meds}
+Daily habits: sleep ${d.profile.sleep||'?'}hrs, water ${d.profile.water||'?'} glasses, screen time ${d.profile.screen||'?'}hrs, stress level: ${d.profile.stress||'?'}, exercise: ${d.profile.exercise||'?'}, caffeine: ${d.profile.caffeine||'?'}
+
+Respond ONLY with this JSON (no other text):
+{"headache_type":"Most likely headache type based on all data","headache_type_explanation":"Why you think this is their headache type","confidence":"High/Moderate/Low","overall_score":75,"health_status":"Excellent/Good/Fair/Poor","summary":"3 sentence personalised health overview","key_findings":["finding 1","finding 2","finding 3","finding 4"],"risk_factors":["risk 1","risk 2","risk 3"],"health_scores":{"sleep_quality":65,"hydration":60,"stress_management":50,"lifestyle":70,"migraine_control":55},"medicine_analysis":"Personalised notes about their medicines and how they relate to their condition","personalized_tips":["specific tip 1","specific tip 2","specific tip 3","specific tip 4","specific tip 5","specific tip 6","specific tip 7","specific tip 8"],"positive_observations":"What this patient is doing well","doctor_recommendation":"Specific advice about when/why to see a doctor","encouragement":"A warm, motivating closing message for the patient"}`;
+  const sys='You are a neurological health AI. Generate detailed, compassionate, and highly personalised health reports. Base all scores and recommendations on the actual patient data. Be specific — mention their actual triggers, medicines, and lifestyle. Never make definitive medical diagnoses.';
+  try{
+    const text=await claudeAI(prompt,sys);
+    renderReport(text,d);
+  }catch(e){
+    area.innerHTML=`<div class="card" style="text-align:center;padding:36px"><div style="font-size:36px;margin-bottom:12px">🩺</div><div style="color:var(--danger);margin-bottom:14px">${e.message==='servered'?'Cannot reach the AuraSense server. Make sure "node server.js" is running, and open this page via http://localhost:3000.':'Failed to generate report. Please try again.'}</div><button class="btn btn-primary" onclick="generateReport()">Try Again</button></div>`;
+  }
+  if(btn)btn.disabled=false;
+}
+
+function renderReport(text,d){
+  let r;
+  try{const clean=text.replace(/```json|```/g,'').trim();r=JSON.parse(clean);}
+  catch(e){document.getElementById('report-area').innerHTML=`<div class="card"><div class="ai-box">${text}</div></div>`;return;}
+  const sc=r.overall_score||50;
+  const scoreColor=sc>=80?'var(--green)':sc>=60?'var(--teal)':sc>=40?'var(--amber)':'var(--danger)';
+  const scores=r.health_scores||{};
+  document.getElementById('report-area').innerHTML=`
+  <div class="report-hero">
+    <div class="report-avatar">🧠</div>
+    <div>
+      <div style="font-family:'DM Serif Display',serif;font-size:19px">${d.profile.name||'Patient'} — Health Report</div>
+      <div style="font-size:11px;color:var(--muted)">Age ${d.profile.age||'?'} · ${d.profile.gender||'?'} · ${d.profile.work||'?'}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:1px">Based on ${d.total} attacks · Medicines: ${d.meds}</div>
+    </div>
+    <div style="margin-left:auto;text-align:right;font-size:11px;color:var(--muted)">Generated<br>${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:16px">
+    <div class="card" style="margin-bottom:0;text-align:center">
+      <div style="font-family:'DM Serif Display',serif;font-size:58px;color:${scoreColor};line-height:1">${sc}</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:16px">${r.health_status||'—'} Health Status</div>
+      ${Object.entries(scores).map(([k,v])=>`<div class="score-bar-row"><div class="score-bar-label">${k.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}</div><div class="score-bar-track"><div class="score-bar-fill" style="width:${v}%;background:${v>=70?'var(--green)':v>=50?'var(--teal)':'var(--amber)'}"></div></div><div class="score-bar-val">${v}</div></div>`).join('')}
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div style="font-size:10px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">🧠 Headache Classification</div>
+      <div style="display:inline-flex;align-items:center;gap:6px;background:#2a2040;border:1px solid var(--accent);border-radius:50px;padding:5px 14px;font-size:13px;color:var(--lavender2);margin-bottom:6px">${r.headache_type||'—'}</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:12px">Confidence: ${r.confidence||'—'}</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:14px">${r.headache_type_explanation||''}</div>
+      <div style="font-size:10px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">📋 Summary</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.7">${r.summary||'—'}</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:16px">
+    <div class="card" style="margin-bottom:0">
+      <div style="font-size:10px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">🔴 Key Findings</div>
+      ${(r.key_findings||[]).map(f=>`<div style="font-size:12px;color:var(--text2);padding:5px 0;border-bottom:1px solid var(--border);line-height:1.5">• ${f}</div>`).join('')}
+      <div style="font-size:10px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:1px;margin:12px 0 8px">⚡ Risk Factors</div>
+      ${(r.risk_factors||[]).map(f=>`<div style="display:flex;gap:7px;padding:5px 0;border-bottom:1px solid var(--border)"><span style="color:var(--danger);flex-shrink:0;font-size:12px">▲</span><div style="font-size:12px;color:var(--text2);line-height:1.5">${f}</div></div>`).join('')}
+    </div>
+    <div class="card" style="margin-bottom:0">
+      ${r.medicine_analysis?`<div style="background:#1a2040;border:1px solid var(--accent);border-radius:var(--r2);padding:12px;margin-bottom:12px"><div style="font-size:10px;font-weight:600;color:var(--lavender2);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">💊 Medicine Analysis</div><div style="font-size:12px;color:var(--text2);line-height:1.7">${r.medicine_analysis}</div></div>`:''}
+      <div style="font-size:10px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">✅ What You're Doing Well</div>
+      <div style="font-size:12px;color:var(--green);line-height:1.7;background:#0f2a20;border:1px solid #1a4a30;border-radius:var(--r2);padding:11px;margin-bottom:12px">${r.positive_observations||'Keep tracking your data to see improvements.'}</div>
+      <div style="font-size:10px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">🩺 Doctor Recommendation</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.7;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:11px">${r.doctor_recommendation||'Consult your doctor regularly.'}</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div style="font-size:10px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">💡 Your 8 Personalised Tips</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+      ${(r.personalized_tips||[]).map((tip,i)=>`<div class="tip-row"><div class="tip-num">${i+1}</div><div style="font-size:12px;color:var(--text2);line-height:1.6">${tip}</div></div>`).join('')}
+    </div>
+  </div>
+
+  <div style="background:linear-gradient(135deg,#1a1a2a,#1a2040);border:1px solid var(--border2);border-radius:var(--r);padding:18px;text-align:center;margin-bottom:14px">
+    <div style="font-size:24px;margin-bottom:6px">💜</div>
+    <div style="font-size:13px;color:var(--lavender2);line-height:1.8">${r.encouragement||'Keep going — every small step towards better health matters.'}</div>
+  </div>
+
+  <div style="padding:11px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);font-size:11px;color:var(--muted);text-align:center">⚕️ This AI health report is for wellness guidance only. It is not a medical diagnosis. Always consult a qualified healthcare provider for medical advice and treatment.</div>`;
+}
+
+// ════════════════════════════════════════════════════════
+// FOOD
+// ════════════════════════════════════════════════════════
+const FOODS={
+  good:[{e:'🍌',n:'Banana',r:'Rich in magnesium & potassium — deficiency linked to migraines.',b:'fb-g',l:'Magnesium'},{e:'🥬',n:'Palak (Spinach)',r:'Excellent magnesium and riboflavin (B2). Proven to reduce frequency.',b:'fb-g',l:'Riboflavin'},{e:'🌰',n:'Almonds',r:'Magnesium-rich. Prevents blood sugar drops that trigger attacks.',b:'fb-g',l:'Magnesium'},{e:'🧄',n:'Adrak (Ginger)',r:'Anti-inflammatory. Reduces nausea during attacks. Add to chai.',b:'fb-g',l:'Anti-inflammatory'},{e:'🥥',n:'Coconut Water',r:'Natural electrolytes. Prevents dehydration better than plain water.',b:'fb-g',l:'Hydration'},{e:'🐟',n:'Fish (Rohu/Mackerel)',r:'Omega-3 fatty acids reduce neuroinflammation.',b:'fb-g',l:'Omega-3'},{e:'🥜',n:'Walnuts',r:'Omega-3 and magnesium. A handful daily is preventive.',b:'fb-g',l:'Omega-3'},{e:'🥦',n:'Broccoli',r:'High in CoQ10 and magnesium. Reduces frequency with regular intake.',b:'fb-g',l:'CoQ10'}],
+  avoid:[{e:'🍷',n:'Alcohol',r:'Tyramine and histamine — powerful triggers. Even small amounts.',b:'fb-a',l:'High risk'},{e:'🧀',n:'Aged Cheese',r:'Tyramine triggers migraines. Avoid cheddar, blue cheese.',b:'fb-a',l:'Tyramine'},{e:'🥓',n:'Processed Meats',r:'Nitrates dilate blood vessels and trigger attacks.',b:'fb-a',l:'Nitrates'},{e:'☕',n:'Excess Caffeine',r:'More than 2 cups/day creates dependency. Withdrawal causes rebound.',b:'fb-a',l:'Dependency'},{e:'🍟',n:'Fried & Junk Food',r:'Trans fats and MSG are hidden triggers.',b:'fb-a',l:'MSG'},{e:'🍫',n:'Dark Chocolate',r:'Contains phenylethylamine and caffeine.',b:'fb-a',l:'Phenylethylamine'},{e:'🧃',n:'Diet Drinks',r:'Aspartame is a documented migraine trigger.',b:'fb-a',l:'Aspartame'},{e:'🥫',n:'Pickles / Achar',r:'High in histamine and tyramine.',b:'fb-a',l:'Histamine'}],
+  mod:[{e:'☕',n:'Tea / Coffee',r:'1 cup may help but max 2 cups daily.',b:'fb-m',l:'Use carefully'},{e:'🍫',n:'Milk Chocolate',r:'Lower risk. Small occasional amounts may be okay.',b:'fb-m',l:'Occasional'},{e:'🧅',n:'Onion & Garlic',r:'Some people are sensitive. Track your response.',b:'fb-m',l:'Individual'},{e:'🍊',n:'Citrus Fruits',r:'Contain histamine. Track if they affect you.',b:'fb-m',l:'Test yourself'}]
+};
+function foodTab(tab,el){
+  document.querySelectorAll('.food-tab').forEach(t=>t.classList.remove('active'));
+  if(el)el.classList.add('active');
+  const content=document.getElementById('food-content');if(!content)return;
+  if(tab==='meal'){
+    content.innerHTML=`<div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:14px">${[
+      {t:'Early Morning',m:'Warm water + 5 soaked almonds + banana'},
+      {t:'Breakfast',m:'Oats with banana / Idli with sambar / Upma — no MSG'},
+      {t:'Mid-Morning',m:'Coconut water or fresh juice + 1 glass water'},
+      {t:'Lunch',m:'Rice/roti + dal + palak sabji + curd + salad. No achar.'},
+      {t:'Evening',m:'Roasted chana or walnuts + light ginger tea'},
+      {t:'Dinner',m:'Khichdi or roti + vegetables. No fried food after 7pm.'},
+      {t:'Before Bed',m:'Warm haldi doodh (turmeric milk) — anti-inflammatory'}
+    ].map(m=>`<div style="display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)"><div style="font-size:10px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:1px;width:80px;flex-shrink:0;margin-top:2px">${m.t}</div><div style="font-size:12px;color:var(--text2)">${m.m}</div></div>`).join('')}</div>`;
+    return;
+  }
+  content.innerHTML=`<div class="grid-auto">${(FOODS[tab]||[]).map(f=>`<div class="food-card"><span class="food-emoji">${f.e}</span><div class="food-name">${f.n}</div><div class="food-reason">${f.r}</div><span class="food-badge ${f.b}">${f.l}</span></div>`).join('')}</div>`;
+}
+async function getFoodAI(){
+  const trigger=document.getElementById('f-trigger').value,meal=document.getElementById('f-meal').value;
+  await aiBox(`Suggest a specific migraine-prevention ${meal} for an Indian person whose main trigger is "${trigger||'general migraines'}". Include exact Indian ingredients, simple preparation, why each ingredient helps, and what to avoid. Practical and affordable.`,'food-ai');
+}
+
+// ════════════════════════════════════════════════════════
+// LIFESTYLE
+// ════════════════════════════════════════════════════════
+function renderRoutine(){
+  const items=[{t:'6am',c:'#1a2040',tc:'#6090d0',h:'Wake up — same time daily',p:'Drink 2 glasses of water immediately. Irregular sleep is a major trigger.',tag:'Consistency'},{t:'7am',c:'#1a2a20',tc:'#60c080',h:'Light breakfast + magnesium',p:'Eat within 30 mins. Include banana, almonds, or spinach. Never skip.',tag:'Nutrition'},{t:'9am',c:'#2a2040',tc:'#9080d0',h:'Neck stretches (5 mins)',p:'Slow neck rolls before screen work. Neck tension is a hidden trigger.',tag:'Movement'},{t:'12pm',c:'#1a2a20',tc:'var(--teal)',h:'Balanced lunch',p:'Avoid MSG food and aged cheese. Drink water before eating.',tag:'Hydration'},{t:'3pm',c:'#2a1a20',tc:'#c08080',h:'Screen break + 20-20-20',p:'Every 20 mins: look 20 feet away for 20 seconds. Reduce brightness.',tag:'Eye care'},{t:'6pm',c:'#1a2040',tc:'#6090d0',h:'Evening walk (20 mins)',p:'Light activity reduces stress hormones. Avoid intense exercise in prodrome.',tag:'Activity'},{t:'9pm',c:'#2a2020',tc:'#c09060',h:'Screen off',p:'No phones 1 hour before sleep. Blue light suppresses melatonin.',tag:'Digital detox'},{t:'10pm',c:'#1a1a30',tc:'var(--lavender)',h:'Fixed sleep time',p:'7–8 hours in cool dark room. Same time every night reduces triggers.',tag:'Sleep'}];
+  const list=document.getElementById('routine-list');if(!list)return;
+  list.innerHTML=items.map(r=>`<div class="routine-item"><div class="routine-time" style="background:${r.c};color:${r.tc}">${r.t}</div><div class="routine-info"><h4>${r.h}</h4><p>${r.p}</p><span class="rtag">${r.tag}</span></div></div>`).join('');
+}
+async function getLifestyleAI(){
+  const d=await dataSum();
+  await aiBox(`Create a 7-day personalised migraine prevention lifestyle plan for: ${d.total} attacks, avg pain ${d.avgPain}/10, sleep ${d.avgSleep}hrs, triggers: ${d.topTriggers.join(', ')||'unknown'}, work: ${d.profile.work||'unknown'}, stress: ${d.profile.stress||'unknown'}, medicines: ${d.meds}. Give 3 specific daily habits to start this week. Be practical and encouraging.`,'life-ai','life-btn');
+}
+
+// ════════════════════════════════════════════════════════
+// HYDRATION
+// ════════════════════════════════════════════════════════
+function renderHydration(){
+  const h=getHyd();
+  document.getElementById('h-count').textContent=h.glasses;
+  document.getElementById('h-goal-txt').textContent=`Goal: ${h.goal} glasses`;
+  document.getElementById('h-goal-input').value=h.goal;
+  const c=document.getElementById('h-glasses');if(!c)return;
+  c.innerHTML='';
+  for(let i=0;i<h.goal;i++){const g=document.createElement('div');g.className='glass'+(i<h.glasses?' filled':'');c.appendChild(g);}
+  const pct=Math.round((h.glasses/h.goal)*100);
+  const msgs=[[100,'Goal reached! 🎉'],[75,'Almost there! 🌟'],[50,'Halfway — great effort! 💪'],[25,'Good start! Keep going 🌊'],[0,'Start with a glass of water! 💧']];
+  document.getElementById('h-msg').textContent=(msgs.find(m=>pct>=m[0])||msgs[msgs.length-1])[1];
+}
+function addGlass(){const h=getHyd();if(h.glasses<h.goal+4){h.glasses++;saveHyd(h);renderHydration();}}
+function removeGlass(){const h=getHyd();if(h.glasses>0){h.glasses--;saveHyd(h);renderHydration();}}
+function resetHydration(){const h=getHyd();h.glasses=0;saveHyd(h);renderHydration();}
+function setGoal(){const g=+document.getElementById('h-goal-input').value;const h=getHyd();h.goal=g;saveHyd(h);renderHydration();showToast('Goal updated');}
+
+// ════════════════════════════════════════════════════════
+// BREATHING
+// ════════════════════════════════════════════════════════
+let breathRunning=false;
+async function startBreath(){
+  if(breathRunning)return;breathRunning=true;
+  const total=+document.getElementById('breath-cycles').value;
+  document.getElementById('breath-done').style.display='none';
+  const circle=document.getElementById('breath-circle');
+  circle.innerHTML='<div style="font-size:22px">🌬️</div>';
+  for(let i=0;i<total&&breathRunning;i++){
+    document.getElementById('breath-phase').textContent=`Cycle ${i+1} of ${total}`;
+    document.getElementById('breath-text').textContent='Inhale slowly...';
+    document.getElementById('breath-sub').textContent='Breathe in through your nose for 4 seconds';
+    circle.className='breath-circle inhale';await sleep(4000);if(!breathRunning)break;
+    document.getElementById('breath-text').textContent='Hold your breath...';
+    document.getElementById('breath-sub').textContent='Hold gently for 7 seconds';
+    circle.className='breath-circle hold';await sleep(7000);if(!breathRunning)break;
+    document.getElementById('breath-text').textContent='Exhale slowly...';
+    document.getElementById('breath-sub').textContent='Breathe out through your mouth for 8 seconds';
+    circle.className='breath-circle exhale';await sleep(8000);if(!breathRunning)break;
+  }
+  if(breathRunning){
+    circle.className='breath-circle';circle.innerHTML='<div style="font-size:22px">✓</div>';
+    document.getElementById('breath-text').textContent='Session Complete';
+    document.getElementById('breath-sub').textContent='';document.getElementById('breath-phase').textContent='';
+    document.getElementById('breath-done').style.display='block';
+  }
+  breathRunning=false;
+}
+function stopBreath(){
+  breathRunning=false;
+  const c=document.getElementById('breath-circle');c.className='breath-circle';
+  c.innerHTML='<div><div style="font-size:22px">🌬️</div><div style="font-size:10px;color:var(--muted);margin-top:3px">Tap to start</div></div>';
+  document.getElementById('breath-text').textContent='4-7-8 Breathing';
+  document.getElementById('breath-sub').textContent='Click the circle to begin';
+  document.getElementById('breath-phase').textContent='';
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+// ════════════════════════════════════════════════════════
+// PROFILE
+// ════════════════════════════════════════════════════════
+function loadProfile(){
+  const p=currentUser||{};
+  ['name','age','gender','work','sleep','water','screen','stress','exercise','caffeine'].forEach(f=>{const el=document.getElementById('p-'+f);if(el&&p[f])el.value=p[f];});
+  if(p.name){document.getElementById('p-name-disp').textContent=p.name;document.getElementById('p-meta-disp').textContent=`Age ${p.age||'?'} · ${p.work||''}`.trim();}
+  getLogs().then(logs=>document.getElementById('p-score').textContent=logs.length?calcScoreFromLogs(logs):'—');
+}
+async function saveProfile(){
+  const fields=['name','age','gender','work','sleep','water','screen','stress','exercise','caffeine'];
+  const p={};fields.forEach(f=>{const el=document.getElementById('p-'+f);if(el)p[f]=el.value;});
+  try{
+    const data=await apiPut('/api/auth/profile',p);
+    if(data.error){showToast(data.error,'err');return;}
+    // Update currentUser in memory and localStorage
+    currentUser={...currentUser,...data.user};
+    localStorage.setItem('as_user',JSON.stringify(currentUser));
+    if(p.name){
+      document.getElementById('p-name-disp').textContent=p.name;
+      document.getElementById('p-meta-disp').textContent=`Age ${p.age||'?'} · ${p.work||''}`.trim();
+      document.getElementById('user-name-sb').textContent=p.name;
+      const initials=p.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+      document.getElementById('user-av').textContent=initials;
+    }
+    showToast('✓ Profile saved');
+  }catch(e){showToast('Failed to save profile','err');}
+}
+
+// ════════════════════════════════════════════════════════
+// WELLNESS SCORE
+// ════════════════════════════════════════════════════════
+function calcScoreFromLogs(logs){
+  if(!logs.length)return 0;
+  const now=new Date();
+  const recent=logs.filter(l=>(now-new Date(l.date))<30*24*3600*1000);
+  const freq=100-Math.min(recent.length*8,50);
+  const pain=100-Math.min((logs.reduce((s,l)=>s+l.pain,0)/logs.length-1)*10,50);
+  const wl=logs.filter(l=>l.water);
+  const hyd=Math.min((wl.length?wl.reduce((s,l)=>s+l.water,0)/wl.length:5)*10,100);
+  return Math.max(Math.round((freq+pain+hyd)/3),10);
+}
+async function renderScore(){
+  const logs=await getLogs();
+  const score=calcScoreFromLogs(logs);
+  document.getElementById('ws-score').textContent=logs.length?score:'—';
+  const statuses=[[90,'Excellent 🌟'],[80,'Very Good'],[70,'Good'],[60,'Fair'],[50,'Moderate'],[0,'Needs Attention']];
+  const st=statuses.find(([k])=>score>=k);
+  document.getElementById('ws-status').textContent=logs.length?(st?st[1]:'Calculating...'):'Log attacks to calculate score';
+  if(!logs.length){document.getElementById('ws-breakdown').innerHTML='';return;}
+  const now=new Date();
+  const recent=logs.filter(l=>(now-new Date(l.date))<30*24*3600*1000);
+  const f=Math.max(100-Math.min(recent.length*8,50),10);
+  const p=Math.max(100-Math.min((logs.reduce((s,l)=>s+l.pain,0)/logs.length-1)*10,50),10);
+  const wl=logs.filter(l=>l.water);
+  const h=Math.min(Math.round((wl.length?wl.reduce((s,l)=>s+l.water,0)/wl.length:5)*10),100);
+  document.getElementById('ws-breakdown').innerHTML=[['Frequency',f,'var(--teal)'],['Pain Level',p,'var(--lavender2)'],['Hydration',h,'var(--amber)']].map(([l,v,c])=>`<div class="score-item"><div class="score-item-num" style="color:${c}">${v}</div><div class="score-item-label">${l}<br>Score</div></div>`).join('');
+}
+async function getScoreAI(){
+  const d=await dataSum();
+  await aiBox(`Give 5 specific actionable tips to improve migraine wellness for: ${d.total} attacks, avg pain ${d.avgPain}/10, sleep ${d.avgSleep}hrs, triggers: ${d.topTriggers.join(', ')||'unknown'}, medicines: ${d.meds}. Make each tip achievable within 1 week.`,'score-ai');
+}
+async function updateMiniScore(){
+  const logs=await getLogs();
+  document.getElementById('mini-score').textContent=logs.length?calcScoreFromLogs(logs):'—';
+}
+
+// ════════════════════════════════════════════════════════
+// LANGUAGE
+// ════════════════════════════════════════════════════════
+function setLang(lang,btn){document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+
+// ════════════════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════════════════
+function showToast(msg,type='ok'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className=`toast show ${type}`;
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════
+async function initApp(){
+  const now=new Date();
+  const di=document.getElementById('l-date');if(di)di.value=now.toISOString().split('T')[0];
+  const ti=document.getElementById('l-time');if(ti)ti.value=now.toTimeString().slice(0,5);
+  await updateMiniScore();
+  renderRoutine();
+  renderHydration();
+  foodTab('good',document.querySelector('.food-tab'));
+  loadProfile();
+  document.getElementById('chat-input')?.addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,100)+'px';});
+  await renderDashboard();
+}
+window.addEventListener('DOMContentLoaded',checkSession);
+</script>
+</body>
+</html>
